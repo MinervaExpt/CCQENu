@@ -48,6 +48,27 @@
         "multipion",
         "other_np"
     ],
+    "catcombo": {
+        "qelikenot": [
+            [
+                "chargedpion",
+                "neutralpion",
+                "other"
+            ],
+            [
+                "chargedpion",
+                "neutralpion",
+                "multipion",
+                "other_np"
+            ]
+        ],
+        "qelike": [
+            [
+                "qelike_neutron",
+                "qelike_proton"
+            ]
+        ]
+    },
     "catnames": {
         "qelike": "QElike",
         "qelike_proton": "QElike Proton",

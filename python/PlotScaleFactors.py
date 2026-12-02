@@ -16,7 +16,7 @@ noData=True  # use this to plot MC only types
 sigtop=True # use this to place signal on top of background
 dotuned=False
 ROOT.TH1.AddDirectory(ROOT.kFALSE)
-legendfontsize = 0.05
+legendfontsize = 0.04
 # plottile = "Q^{2}_{QE} vs Primary Proton Score: 2 tracks"
 
 scalefrac = [
@@ -82,6 +82,7 @@ catscolors = {
     "other_np":ROOT.kP6Gray,
 }
 hist_fill_style = "PE1"
+# hist_fill_style = "hist ]["
 
 
 scalevar = ["Q2QE"]
@@ -141,8 +142,6 @@ if len(sys.argv)> 2:
 
 f = TFile.Open(filename,"READONLY")
 
-dirname = filename.replace(".root","_BoxPlotComp")
-if not os.path.exists(dirname): os.mkdir(dirname)
 
 keys = f.GetListOfKeys()
 
@@ -156,12 +155,8 @@ groups = {}
 
 
 hist_dict = {}
-# for var in varstodo:
-#     hist_dict[var] = {}
-#     for cat in catstodo:
-#         hist_dict[var][cat] = {}
-#         for htype in scalefrac:
-#             hist_dict[var][cat][htype] = None
+syst_dict = {}
+stat_dict = {}
 
 for k in keys:
     name = k.GetName()
@@ -180,20 +175,47 @@ for k in keys:
     # if var not in varstodo: continue
     if var not in hist_dict:
         hist_dict[var] = {}
+        syst_dict[var] = {}
+        stat_dict[var] = {}
     if cat not in hist_dict[var]:
         hist_dict[var][cat] = {}
+        syst_dict[var][cat] = {}
+        stat_dict[var][cat] = {}
     if htype not in hist_dict[var][cat]:
         hist_dict[var][cat][htype] = {}
-    
+        syst_dict[var][cat][htype] = {}
+        stat_dict[var][cat][htype] = {}
+    hist = MnvH1D()
     hist = f.Get(name).Clone()
+    syst = hist.GetCVHistoWithError()
+    stat = hist.GetCVHistoWithStatError()
     hist.SetLineColor(catscolors[cat])
+    syst.SetLineColor(catscolors[cat])
+    stat.SetLineColor(catscolors[cat])
+
     hist.SetMarkerColor(catscolors[cat])
+    syst.SetMarkerColor(catscolors[cat])
+    stat.SetMarkerColor(catscolors[cat])
+
+    hist.SetLineWidth(2)
+    syst.SetLineWidth(2)
+    stat.SetLineWidth(2)
+
+    hist.SetFillStyle(0)
+    syst.SetFillStyle(0)
+    stat.SetFillStyle(0)
+
+    
     # hist.SetLineWidth(3)
     # hist.Scale(1.0,"width")
     # hist.RebinY()
     # hist.SetFillColor(catscolors[cat])
     hist.Print()
+    print(type(hist))
     hist_dict[var][cat][htype] = hist
+    syst_dict[var][cat][htype] = syst
+    stat_dict[var][cat][htype] = stat
+    
 
 
 ROOT.gStyle.SetOptStat(0)
@@ -206,8 +228,8 @@ prelim.SetTextColor(ROOT.kRed +1)
 prelim.SetTextAlign(31)
 for var in hist_dict:
     # canvas = CCQECanvas("scalefactorplots","scalefactorplots")
-    canvas = ROOT.TCanvas()
-    canvas.Print("scalefactorplots.pdf[","pdf")
+    dummy_canvas = ROOT.TCanvas()
+    dummy_canvas.Print("scalefactorplots.pdf[","pdf")
     for htype in hist_dict[var]["qelike"]:
         print(var, htype)
 # for var in varstodo:
@@ -219,69 +241,72 @@ for var in hist_dict:
         
         plottitle = "%s vs %s"%(typenames[htype],varnames[var])
 
-        first = True
+        # first = True
         canvas_name = "%s_%s"%(var,htype)
 
-        
+        canvas = ROOT.TCanvas()
+        canvas.cd()
         # leg = CCQELegend(0.6,0.9,0.9,0.7)
         # leg.SetNColumns(2)
-        leg = ROOT.TLegend(0.7,0.25,0.9,0.55)
+        leg = ROOT.TLegend(0.6,0.25,0.9,0.55)
         leg.SetLineWidth(0)
         leg.SetFillStyle(-1)
         leg.SetTextSize(legendfontsize)
+        linewidth_inc = 1
         for cat in hist_dict[var]:
             print(var, cat, htype)
             hist_dict[var][cat][htype].Print()
-            leg.AddEntry(hist_dict[var][cat][htype],catsnames[cat],"fl")
-
+            leg.AddEntry(hist_dict[var][cat][htype],catsnames[cat] + " (Fit + Syst)","fl")
+            # hist_dict[var][cat][htype].SetLineWidth(linewidth_inc)
+            # syst_dict[var][cat][htype].SetLineWidth(linewidth_inc)
+            # stat_dict[var][cat][htype].SetLineWidth(linewidth_inc)
             if logX:
                 canvas.SetLogx()
             if logY:
                 canvas.SetLogy()
+
+            linewidth_inc+=1
+        first = True
+        for cat in reversed(list(hist_dict[var])):
             
             # canvas.SetLogz()
             # hist_dict[var][cat].Draw("BOX")
             # hist_dict[var]["qelike"].Draw("BOX same")
+            hist_dict[var][cat][htype].SetTitle(plottitle)
+            syst_dict[var][cat][htype].SetTitle(plottitle)
+            stat_dict[var][cat][htype].SetTitle(plottitle)
+            hist_dict[var][cat][htype].GetXaxis().SetTitle(varnames[var])
+            hist_dict[var][cat][htype].GetYaxis().SetTitle(typenames[htype])
+            hist_dict[var][cat][htype].GetXaxis().CenterTitle()
+            hist_dict[var][cat][htype].GetYaxis().CenterTitle()
+            hist_dict[var][cat][htype].SetMinimum(0.0)
+            if htype == "scale":
+                hist_fill_style = "PE1"
+                hist_dict[var][cat][htype].SetMaximum(1.4)
+                hist_dict[var][cat][htype].SetMinimum(0.1)                    
+            else:
+                hist_fill_style = "hist ]["
+                hist_dict[var][cat][htype].SetMaximum(1.)
+
             if first:
-                hist_dict[var][cat][htype].SetTitle(plottitle)
-                hist_dict[var][cat][htype].GetXaxis().SetTitle(varnames[var])
-                hist_dict[var][cat][htype].GetYaxis().SetTitle(typenames[htype])
-                hist_dict[var][cat][htype].GetXaxis().CenterTitle()
-                hist_dict[var][cat][htype].GetYaxis().CenterTitle()
-                hist_dict[var][cat][htype].SetMinimum(0.0)
-                hist_dict[var][cat][htype].SetLineWidth(2)
+                hist_dict[var][cat][htype].Draw("%s"%hist_fill_style)
                 if htype == "scale":
-                    hist_dict[var][cat][htype].SetMaximum(1.4)
-                    hist_dict[var][cat][htype].SetMinimum(0.1)                    
                     line = ROOT.TLine(0, 1., 4., 1.)
                     line.SetLineStyle(3)
                     line.SetLineWidth(3)
                     line.SetLineColor(36)
-                    hist_dict[var][cat][htype].Draw("%s"%(hist_fill_style))
-                    # hist_dict[var][cat][htype].GetCVHistoWithError().Draw("%s"%(hist_fill_style))
-                    # hist_dict[var][cat][htype].GetCVHistoWithStatError().Draw("%s same"%(hist_fill_style))
                     line.Draw("same")
-                    hist_dict[var][cat][htype].Draw("%s same"%(hist_fill_style))
-                    # hist_dict[var][cat][htype].GetCVHistoWithStatError().Draw("%s same"%(hist_fill_style))
-
-                else:
-                    hist_dict[var][cat][htype].SetMaximum(1.)
-                    hist_dict[var][cat][htype].Draw("%s"%(hist_fill_style))
-                    # hist_dict[var][cat][htype].GetCVHistoWithError().Draw("%s"%(hist_fill_style))
-                    # hist_dict[var][cat][htype].GetCVHistoWithStatError().Draw("%s same"%(hist_fill_style))
                 first = False
-            else:
-                hist_dict[var][cat][htype].SetLineWidth(2)
-                hist_dict[var][cat][htype].Draw("%s same"%(hist_fill_style))
-                # hist_dict[var][cat][htype].GetCVHistoWithError().Draw("%s same"%(hist_fill_style))
-                # hist_dict[var][cat][htype].GetCVHistoWithStatError().Draw("%s same"%(hist_fill_style))
-
-        hist_dict[var]["qelike"][htype].Draw("%s same"%(hist_fill_style))
+            hist_dict[var][cat][htype].Draw("%s same"%(hist_fill_style))
+            syst_dict[var][cat][htype].Draw("%s same"%(hist_fill_style))
+            stat_dict[var][cat][htype].Draw("%s same"%(hist_fill_style))
+        syst_dict[var][catstodo[0]][htype].Draw("%s same"%(hist_fill_style))
+        stat_dict[var][catstodo[0]][htype].Draw("%s same"%(hist_fill_style))
         prelim.Draw()
         leg.Draw()
         # canvas.Print(dirname+"/"+canvas_name+".pdf")
         canvas.Print("scalefactorplots.pdf","pdf")
-    canvas.Print("scalefactorplots.pdf]","pdf")
+    dummy_canvas.Print("scalefactorplots.pdf]","pdf")
 
 
     

@@ -29,7 +29,7 @@
         },
         "Q2QE": {
             "shortname": "Q2QE",
-            "shorttitle": "Q^2_{QE}^",
+            "shorttitle": "Q^{2}_{QE}",
             "longtitle": "Four-momentum Transferred Squared",
             "units": "GeV^{2}",
             "logx": true,
@@ -45,7 +45,7 @@
         },
         "FitQ2QE": {
             "shortname": "FitQ2QE",
-            "shorttitle": "Q^2_{QE}^",
+            "shorttitle": "Q^{2}_{QE}",
             "longtitle": "Four-momentum Transferred Squared",
             "units": "GeV^{2}",
             "logx": true,
