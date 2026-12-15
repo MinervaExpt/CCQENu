@@ -8,7 +8,7 @@
   "paramsFile": "${CCQEMAT}/nhv/config/thesis/AntiNuParams_v15_thesis_3d.json",
   "warpdriverFile": "${CCQEMAT}/config/thesis/AntiNuWarps_v15.json",
   "outRoot": "Thesis_${MYSAMPLE}_2dplots_3dblobs_noselection_December2026_${MYPLAYLIST}_${MYMODEL}",
-  "scalefileIn": "${CCQEMAT}/data/bkgfitting_sidebands_${MYMODEL}_FractionFitOutVals_June2026.root",
+  "scalefileIn": "${CCQEMAT}/data/bkgfitting_sidebands_${MYMODEL}_FractionFitOutVals_October2026.root",
   "prescale": 999,
   "playlist": "${MYPLAYLIST}",
   "MinervaModel": "${MYMODEL}",
