@@ -338,7 +338,7 @@ int main(const int argc, const char *argv[]) {
     bool catstodoset = false;
     if (config.IsMember("runcategories")) {
         categoriesToDo = config.GetStringVector("runcategories");
-        catstodoset = true;
+        if (categoriesToDo.size()!=0) catstodoset = true;
     }
     std::string samplesfilename = config.GetString("samplesFile");
     NuConfig samplesConfig;
