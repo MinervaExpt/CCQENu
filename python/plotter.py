@@ -199,6 +199,8 @@ catsgroups = {
         "other"
     ]
 }
+
+
 def GetHistDict(i_file, groups = {}, dotuned = False, POTScale = -1.0):
     # groups = {}
     # for filekey in i_file_dict:
@@ -264,7 +266,6 @@ def GetHistDict(i_file, groups = {}, dotuned = False, POTScale = -1.0):
                 inttype = int(parse[-1])
                 typeshift = 2
 
-    
             # Old way would add everything, we just want the end I think
             stage = parse[len(parse) - typeshift - 1]
             if "unfold" in stage and "unfolded" not in stage: stage.replace("unfold","unfolded") #maybe this has been fixed...
@@ -791,7 +792,21 @@ def DrawDataMCPlot1D(canvas, i_data_mnv, i_mc_mnv_dict, do_ratio = True, ):
 #         }
 
 
+groups[hist][sample][variable][stage][cat][inttype] = {}
 
+variable_dict = {stage: {cat: {inttype: hist}}}
+
+stages = [
+    "reconstructed",
+    "selected_truth",
+    "all_truth",
+    "bkgsub",
+    "unfolded",
+    "unfoldediter",
+    "effcorr",
+    "sigma",
+    
+]
 class PlotFactory:
     # This collects hists in a variable and puts them together for plots
     catsorder = [
@@ -966,6 +981,7 @@ class PlotFactory:
         "multipion":        "N#pi",
         "other_np":         "Other",
         "compdata":         "Data MnvTunev4.3.1",
+        "mctot":            "MnvTune v2.0.1",
         0:                  "MnvTune v2.0.1",  # total mc
         1:                  "QE",             # QE
         2:                  "RES",            # RES
@@ -1009,10 +1025,11 @@ class PlotFactory:
     datapot_string2 =  "#it{Data POT}: 1.12 #times 10^{21}"
 
     def __init__(self, i_varinfo_dict, i_hist_dict = {}, base_model="MnvTune v2.0.1", catgroup = ["normal"]):
-    # def __init__(self, i_varinfo_dict, base_model="MnvTune v2.0.1", i_mc_dict = {}, i_data_dict = {}):
         # self.hist_dict = hist_dict
         if self.catsnames[0] != base_model: 
             self.catsnames[0] = base_model
+        if self.catsnames["mctot"] != base_model: 
+            self.catsnames["mctot"] = base_model
         self.base_model = base_model
 
         # # vardict should have the histname version key, 
@@ -1048,11 +1065,14 @@ class PlotFactory:
         self.SetDataMCHists(i_hist_dict)
 
         self.MakeXSecPlotDict()
-    
 
     def __contains__(self, attribute_name):
         # Helper to check if something is stored in this
         return hasattr(self, attribute_name)
+
+    def SetRecoEventRateHists(self, i_hist_dict):
+        for key in i_hist_dict:
+
 
     def SetCatGroupsToDo(self, i_catgroupstodo = ["normal"]):
         catgroupstodo = i_catgroupstodo
@@ -1168,6 +1188,10 @@ class PlotFactory:
                 # MakeHistPretty(hist, a_cat, b_type)
                 tmp_hist = i_dict[a_cat][b_type].Clone()
                 tmp_hist = self.SetHistAxisTexts(tmp_hist, is_sigma)
+                tmp_title = catsnames[a_cat]
+                if b_type > 0:
+                    tmp_title = catsnames[b_type]
+                tmp_hist.SetTitle(tmp_title)
                 out_dict[a_cat][b_type] = self.MakeHistPretty(tmp_hist, a_cat, b_type)
 
 
@@ -1260,12 +1284,14 @@ class PlotFactory:
             hist.SetMarkerSize(data_marker_size)
             # hist.SetLineWidth(linewidth)
             hist.SetFillStyle(0)
+            hist.SetTitle("Data")
             return hist
         if cat == "mctot":
             hist.SetFillColor(color)
             hist.SetFillStyle(0)
             hist.SetLineColor(color)
             hist.SetLineStyle(1)
+            hist.SetTitle(base_model)
             # hist.SetLineWidth(linewidth)
             return hist
         if cat in ["qelike","qelike_proton","qelike_neutron"] or inttype < 10:
@@ -1360,8 +1386,112 @@ class PlotFactory:
                 continue
             tmp_set_stage_name_dict[combo] = [tmp_data_attrnames, tmp_mc_attrnames]
         self.set_stage_name_dict = tmp_set_stage_name_dict
+
+    def GetBaseLegendEntryList(self, i_data_mnv, i_mctot, do_data = True, do_mctot = True):
+        entry_list = []
+        if do_data:
+            dataname = "Data"
+            # TODO: data_syst is always in here the way this is set up
+            if 'data_syst' in self:
+                dataname = "Data (stat+syst)"
+            entry_list.append({"hist": i_data_mnv, "name":dataname, "opt": "PE"})
+        if do_mctot:
+            tmp_mctot = i_mctot.Clone()
+            tmp_mctot.SetFillStyle(1001)
+            tmp_mctot.SetFillColorAlpha(hist.GetFillColor(), band_alphalevel)
+            tmp_mctot.SetLineColor(hist.GetFillColor())
+            tmp_mctot.SetMarkerStyle(0)
+            #TODO: get model name in this
+            # entry_list.append({"hist": self.mctot_band, "name": "Total MC", "opt": "fl"})
+            entry_list.append({"hist": tmp_mctot, "name": i_mctot.GetTitle(), "opt": "fl"})
+        return entry_list
+
+    def GetLegendEntryList(self, i_data_mnv, i_mc_hist_dict, do_data = True, do_mctot = True, do_bkg = False, do_ratioonly = False):
+        entry_list = []
+        cats_entry_list = self.GetBaseLegendEntryList(i_data_mnv, i_mc_hist_dict["mctot"][0], do_data = do_data, do_mctot = do_mctot)
+        types_entry_list = cats_entry_list
+        mc_opt = "fl"
+        if do_ratioonly: mc_opt = "l"
+        for a_cat in i_mc_hist_dict:
+            if a_cat in ["data", "mctot"]: continue
+            tmp_hist = i_mc_hist_dict[a_cat][0].Clone()
+            if do_ratioonly: tmp_hist.SetLineColor(tmp_hist.GetFillColor())
+            tmp_cat_entry_dict = {"hist": tmp_hist, "name": i_mc_hist_dict[a_cat][0].GetTitle(), "opt": mc_opt}
+            cats_entry_list.append(tmp_cat_entry_dict)
+            for b_inttype in i_mc_hist_dict[a_cat]:
+                if b_inttype >= 10 or b_inttype == 0: continue
+                tmp_hist = i_mc_hist_dict[a_cat][b_inttype].Clone()
+                if do_ratioonly: tmp_hist.SetLineColor(tmp_hist.GetFillColor())
+                tmp_types_entry_dict = {"hist": tmp_hist, "name": i_mc_hist_dict[a_cat][b_inttype].GetTitle(), "opt": mc_opt}
+                types_entry_list.append(tmp_entrytmp_types_entry_dict_dict)
+                if do_bkg and b_inttype + 10 in i_mc_hist_dict[a_cat]:
+                    tmp_hist = i_mc_hist_dict[a_cat][b_inttype + 10].Clone()
+                    if do_ratioonly: tmp_hist.SetLineColor(tmp_hist.GetFillColor())
+                    tmp_types_entry_dict = {"hist": tmp_hist, "name": i_mc_hist_dict[a_cat][b_inttype + 10].GetTitle(), "opt": mc_opt}
+                    types_entry_list.append(tmp_types_entry_dict)
+        # If it's long enough to need two columns and you are missing mctot, put in a blank space
+        dummy_entry_dict = {"hist": 0, "name": "", "opt": ""}
+        if not do_mctot:
+            if len(cats_entry_list) > 6: cats_entry_list.insert(1, dummy_entry_dict)
+            if len(types_entry_list) > 6: types_entry_list.insert(1, dummy_entry_dict)
+        return cats_entry_list, types_entry_list
     
-    # TODO
+    def GetHistsLegend(self, entry_list):
+        leg = ROOT.TLegend()
+        leg.SetBorderSize(0)
+        leg.SetFillColor(-1)
+        leg.SetFillStyle(0)
+        leg.SetTextFont(42)
+
+        if len(entry_list) > 6:
+            leg.SetNColumns(2)
+        for entry in entry_list:
+            leg.AddEntry(entry_list["hist"], entry_list["name"], entry_list["opt"])
+        return leg
+
+    def GetPlotLegends(self, i_data_mnv, i_mc_hist_dict):
+        allcats_entry_list, alltypes_entry_list = self.GetLegendEntryList(
+            i_data_mnv = i_data_mnv, 
+            i_mc_hist_dict = i_mc_hist_dict, 
+            do_data = True, 
+            do_mctot = True, 
+            do_bkg = True, 
+            do_ratioonly = False
+        )
+        allcats_legend = GetHistsLegend(allcats_entry_list)
+        alltypes_legend = GetHistsLegend(alltypes_entry_list)
+        sigcats_entry_list, sigtypes_entry_list = self.GetLegendEntryList(
+            i_data_mnv = i_data_mnv, 
+            i_mc_hist_dict = i_mc_hist_dict, 
+            do_data = True, 
+            do_mctot = True, 
+            do_bkg = False, 
+            do_ratioonly = False
+        )
+        sigcats_legend = GetHistsLegend(sigcats_entry_list)
+        sigtypes_legend = GetHistsLegend(sigtypes_entry_list)
+        allcatsratio_entry_list, alltypesratio_entry_list = self.GetLegendEntryList(
+            i_data_mnv = i_data_mnv, 
+            i_mc_hist_dict = i_mc_hist_dict, 
+            do_data = True, 
+            do_mctot = True, 
+            do_bkg = True, 
+            do_ratioonly = True
+        )        
+        allcatsratio_legend = GetHistsLegend(allcatsratio_entry_list)
+        alltypesratio_legend = GetHistsLegend(alltypesratio_entry_list)
+        sigcatsratio_entry_list, sigtypesratio_entry_list = self.GetLegendEntryList(
+            i_data_mnv = i_data_mnv, 
+            i_mc_hist_dict = i_mc_hist_dict, 
+            do_data = True, 
+            do_mctot = True, 
+            do_bkg = False, 
+            do_ratioonly = True
+        )
+        sigcatsratio_legend = GetHistsLegend(sigcatsratio_entry_list)
+        sigtypesratio_legend = GetHistsLegend(sigtypesratio_entry_list)
+
+
     def MakeXSecPlotDict(self):
         plot_dict = {}
         if 'set_stage_name_dict' not in self:
@@ -1420,7 +1550,7 @@ class PlotFactory:
                             do_pinkstat = self.do_pinkstat, 
                             i_ref_hist = tmp_mc_dict["mctot"][0]
                         )
-                        tmp_plot1d.SetTitles(self.x_title, x_vert_title)
+                        tmp_plot1d.SetAxisTitles(self.x_title, x_vert_title)
                         if combo not in plot_dict: plot_dict[combo] = {}
 
                         if "%s_%s"%(data_tag, mc_tag) not in plot_dict[combo]: 
@@ -1452,7 +1582,7 @@ class PlotFactory:
                             do_pinkstat = self.do_pinkstat, 
                             i_ref_hist = tmp_mc_dict["mctot"][0]
                         )
-                        # tmp_plot2d.SetTitles(self.x_title, self.y_title, x_vert_title, y_vert_title, xy_vert_title)
+                        # tmp_plot2d.SetAxisTitles(self.x_title, self.y_title, x_vert_title, y_vert_title, xy_vert_title)
                         if combo not in plot_dict: plot_dict[combo] = {}
                         if "%s_%s"%(data_tag, mc_tag) not in plot_dict[combo]: 
                             plot_dict[combo]["%s_%s"%(data_tag, mc_tag)] = tmp_plot2d
@@ -1470,6 +1600,7 @@ class PlotFactory:
 # def str_to_class(classname):
 #     return getattr(sys.modules[__name__], classname)
 class Plot2D:
+    self.canvas_counter = 0
     # TODO
     def __init__(self, i_data_mnv, i_mc_hist_dict, x_title = "xvar", y_title = "yvar", x_vert_title = "Counts/^{}unit^", y_vert_title = "Counts/^{}unit^", xy_vert_title = "Counts/^{}unit^{2}", x_logx = False, x_logy = False, y_logx = False, y_logy = False, do_pinkstat = False, i_ref_hist = 0):
         self.x_logx = x_logx
@@ -1486,12 +1617,13 @@ class Plot2D:
         self.n_ybins = i_data_mnv.GetNbinsY()
 
         self.do_pinkstat = do_pinkstat
-        self.SetTitles(x_title, y_title, x_vert_title, y_vert_title, xy_vert_title)
+        self.SetAxisTitles(x_title, y_title, x_vert_title, y_vert_title, xy_vert_title)
         self.SetAllHists(i_data_mnv, i_mc_hist_dict, i_ref_hist, do_pinkstat)
         self.SetPanelPlot1DList()
         self.SetTotalProj1Ds()
+        self.my_mnvplt = MnvPlotter(8)
 
-    def SetTitles(self, x_title, y_title, x_vert_title, y_vert_title, xy_vert_title):
+    def SetAxisTitles(self, x_title, y_title, x_vert_title, y_vert_title, xy_vert_title):
         self.x_title = x_title
         self.y_title = y_title
         self.x_vert_title = x_vert_title
@@ -1515,7 +1647,7 @@ class Plot2D:
                     print("plot2dsetallhists OUCH HERE")
                     sys.exit(1)
         self.SetDataHist(i_data_mnv, do_pinkstat)
-        self.SetMCHists(i_mc_hist_dict)
+        self.SetMCHistsFromDict(i_mc_hist_dict)
 
         # If you don't have a reference hist for the ratio, this picks one from what is here
         if i_ref_hist == 0:
@@ -1547,10 +1679,11 @@ class Plot2D:
     def SetMCtotHist(self, hist):
         # Store these hists
         self.mctot_mnv = hist.Clone()
+        self.mctot_mnv.SetTitle("MnvTune v2.0.1")
         # self.mctot_cv, self.mctot_band = self.GetMCtotCVAndBand(hist)
         # self.SetMaximum()
 
-    def SetMCHists(self, mcdict):
+    def SetMCHistsFromDict(self, mcdict):
         # This takes a dict of mc hists, if it finds what it needs, it will store them
         cats_dict = {}
         types_dict = {}
@@ -1560,7 +1693,9 @@ class Plot2D:
         # Temporarily store projections in here, it needs to be a list to iterate over when building the Plot1D's
         mc_projx_list = []
         mc_projy_list = []
+        # Build the cats and types dicts
         for a_cat in mcdict:
+            # If the dict structure is dict[cat][type] do it this way
             if type( mcdict[a_cat]) == dict:
                 if 0 not in mcdict[a_cat]: continue
                 if a_cat not in cats_dict: cats_dict[a_cat] = mcdict[a_cat][0].Clone()
@@ -1571,6 +1706,7 @@ class Plot2D:
                     # this is maybe temporary fix
                     if b_type == 0 or a_cat not in [mainsig, mainbkg]: continue
                     if b_type not in cats_dict: types_dict[b_type] = mcdict[a_cat][b_type].Clone()
+            # If the dict structure is flat ie dict = {cat1: hist, cat2: hist, type1: hist, type2: hist}
             else:
                 # the order of these the dict matters so these operations work
                 tmp_hist = mcdict[a_cat].Clone()
@@ -1581,6 +1717,7 @@ class Plot2D:
                     cats_dict[a_cat] = tmp_hist
                 if type(a_cat) == int:
                     types_dict[a_cat] = tmp_hist
+        # Now work on the catsdict 
         for a_cat in cats_dict:
             tmp_hist = cats_dict[a_cat].Clone()
             mc_totalprojX_dict[a_cat], mc_totalprojY_dict[a_cat] = self.GetTotalProjHists(tmp_hist)
@@ -1600,6 +1737,7 @@ class Plot2D:
             else:
                 for i in range(len(tmp_projy_list)):
                     mc_projy_list[i][a_cat] = tmp_projy_list[i]
+        # Now work on the types dict
         for a_type in types_dict:
             tmp_hist = types_dict[a_type].Clone()
             mc_totalprojX_dict[a_type], mc_totalprojY_dict[a_type] = self.GetTotalProjHists(tmp_hist)
@@ -1695,10 +1833,12 @@ class Plot2D:
         y_binwidth_list = []
         hist = i_hist.Clone()
         hist.Scale(1.0, "width")
+        tmp_title = hist.GetTitle()
         for i in range(1, hist.GetNbinsY()+1):
             tmp_proj_name = "%s_projX_%s"%(hist.GetName().replace("h2D", "h"), str(i))
             tmp_proj = hist.ProjectionX(tmp_proj_name, i, i)
 
+            tmp_proj.SetTitle(tmp_title)
             tmp_proj.GetXaxis().SetTitle(self.x_title)
             tmp_proj.GetXaxis().CenterTitle()
             tmp_proj.GetYaxis().SetTitle(self.xy_vert_title)
@@ -1718,13 +1858,14 @@ class Plot2D:
         for i in range(1, hist.GetNbinsX()+1):
             tmp_proj_name = "%s_projY_%s"%(hist.GetName().replace("h2D", "h"), str(i))
             tmp_proj = hist.ProjectionY(tmp_proj_name, i, i)
-            y_hist_list.append(tmp_proj)
 
+            tmp_proj.SetTitle(tmp_title)
             tmp_proj.GetXaxis().SetTitle(self.y_title)
             tmp_proj.GetXaxis().CenterTitle()
             tmp_proj.GetYaxis().SetTitle(self.xy_vert_title)
             tmp_proj.GetYaxis().CenterTitle()
 
+            y_hist_list.append(tmp_proj)
             upedge = hist.GetXaxis().GetBinUpEdge(i)
             loedge = hist.GetXaxis().GetBinLowEdge(i)
             tmp_range_string = "{min} < {var} < {max}".format(
@@ -1746,12 +1887,14 @@ class Plot2D:
 
     def GetTotalProjHists(self, hist):
         tmp_projx = hist.ProjectionX("%s_TotalProjX_%s"%(hist.GetName().replace("h2D","h"), self.x_title), 0, -1)
+        tmp_projx.SetTitle(hist.GetTitle())
         tmp_projx.GetXaxis().SetTitle(self.y_title)
         tmp_projx.GetXaxis().CenterTitle()
         tmp_projx.GetYaxis().SetTitle(self.y_vert_title)
         tmp_projx.GetYaxis().CenterTitle()
 
         tmp_projy = hist.ProjectionY("%s_TotalProjY_%s"%(hist.GetName().replace("h2D","h"), self.y_title), 0, -1)
+        tmp_projy.SetTitle(hist.GetTitle())
         tmp_projx.GetXaxis().SetTitle(self.x_title)
         tmp_projx.GetXaxis().CenterTitle()
         tmp_projx.GetYaxis().SetTitle(self.x_vert_title)
@@ -1842,6 +1985,152 @@ class Plot2D:
     def DrawErrorSummaryOnCanvas(self):
         return
 
+    def GetPanelGridValues(self, n_panels = 3, grid_option = "square", set_grid_x = 0):
+        # This assigns member values grid_x grid_y and n_buffer_panels
+        # You can use these to figure out how to build your panel canvas
+        grid_x = 1
+        grid_y = 1
+        n_buffer_panels = 0
+        if n_panels <= 3:
+            print("Plot2D: \Warning: trying to do 3 or less panels for a panel plot. Defaulting to single column...")
+            grid_option = "singlecolumn"
+            # sys.exit(1)
+        # This option tries to get it as evenly as possible for x and y grid
+        if grid_option == "square":
+            # Old way of doing it
+            # grid_x = int(math.sqrt(n_panels) + 1)
+            # grid_y = int(n_ybins/(grid_x -1))
+            # if grid_x*grid_y-n_ybins==grid_x:
+            #     grid_y-=1
+            
+            # if grid_x * grid_y == n_ybins:
+            #     # grid_y+=1
+            #     grid_x+=1
+            #     grid_y = int(n_ybins/(grid_x-1))
+
+            # New way of doing it?
+            tmp_grid_x = math.ceil(math.sqrt(n_panels))
+            tmp_grid_y = tmp_grid_x
+            n_buffer_panels = tmp_grid_x * tmp_grid_y - n_panels
+            
+            req_buffer = 2
+            if tmp_grid_y > 3: req_buffer = 3
+            if n_buffer_panels > tmp_grid_x:
+                tmp_grid_y -= math.floor(n_buffer_panels/tmp_grid_x)
+                n_buffer_panels = tmp_grid_x * tmp_grid_y - n_panels
+            while n_buffer_panels%tmp_grid_x == 0:
+                if tmp_grid_y == 1: break
+                tmp_grid_x += 1
+                n_buffer_panels = tmp_grid_x * tmp_grid_y - n_panels
+                if n_buffer_panels > tmp_grid_x:
+                    tmp_grid_y -= math.floor(n_buffer_panels/tmp_grid_x)
+                    n_buffer_panels = tmp_grid_x * tmp_grid_y - n_panels
+            grid_x = tmp_grid_x 
+            grid_y = tmp_grid_y
+
+        # This makes a longer version prioritizing a narrower plot (maybe better for 2 (text) column publication)
+        elif grid_option == "tall":
+            tmp_grid_x = 2
+            tmp_grid_y = math.ceil(n_panels/tmp_grid_x)
+            while tmp_grid_y > 6:
+                if tmp_grid_x >= 4: break
+                tmp_grid_x += 1
+                tmp_grid_y = math.ceil(n_panels/tmp_grid_x)
+            grid_x = tmp_grid_x
+            grid_y = tmp_grid_y
+            n_buffer_panels = grid_x * grid_y - n_panels
+        # This makes really wide hists in a single column
+        elif grid_option == "singlecolumn":
+            grid_x = 1
+            grid_y = n_panels
+            n_buffer_panels = 0
+        # If you're manually setting the grid_x, just do that
+        if set_grid_x > 0:
+            grid_x = set_grid_x
+            grid_y = math.ceil(n_panels/grid_x)
+            n_buffer_panels = grid_x * grid_y - n_panels
+        grid_x = grid_x
+        grid_y = grid_y
+        n_buffer_panels = n_buffer_panels
+        return grid_x, grid_y, n_buffer_panels
+
+    def MakeGridCanvas(self, name = "", grid_option = "square", set_grid_x = 0):
+        n_projx_panels = self.n_ybins
+        n_projy_panels = self.n_xbins
+
+        self.projx_grid_x, self.projx_grid_y, self.projx_n_buffer_panels = self.GetPanelGridValues(
+            n_panels = n_projx_panels, 
+            grid_option = grid_option, 
+            set_grid_x = set_grid_x
+        )
+        self.projy_grid_x, self.projy_grid_y, self.projy_n_buffer_panels = self.GetPanelGridValues(
+            n_panels = n_projy_panels, 
+            grid_option = grid_option, 
+            set_grid_x = set_grid_x
+        )
+
+        projcanvas_basename = ""
+        if name != "":
+            projcanvas_basename = name
+        elif 'canvas_basename' in self:
+            projcanvas_basename = self.canvas_basename
+        else:
+            projcanvas_basename = MakeUniqueCanvasName()
+        
+        self.projx_gridcanvas = GridCanvas(
+            name = "%s_projX_panel"%(projcanvas_basename),
+            nPadsX = self.projx_grid_x,
+            nPadsY = self.projx_grid_y,
+            ww = 3680,
+            wh = 2700
+        )
+        self.projx_gridcanvas.ResetPads()
+        # self.projx_gridcanvas.SetTopMargin(self.gridcanvas_topmarg)
+        # self.projx_gridcanvas.SetBottomMargin(self.gridcanvas_bottommarg)
+        # self.projx_gridcanvas.SetLeftMargin(self.gridcanvas_leftmarg)
+        # self.projx_gridcanvas.SetRightMargin(self.gridcanvas_rightmarg)
+        # # self.projx_gridcanvas = projx_gridcanvas
+
+        self.projy_gridcanvas = GridCanvas(
+            name = "%s_projY_panel"%(projcanvas_basename),
+            nPadsX = self.projy_grid_x,
+            nPadsY = self.projy_grid_y,
+            ww = 3680,
+            wh = 2700
+        )
+        self.projy_gridcanvas.ResetPads()
+        # self.projy_gridcanvas.SetTopMargin(self.gridcanvas_topmarg)
+        # self.projy_gridcanvas.SetBottomMargin(self.gridcanvas_bottommarg)
+        # self.projy_gridcanvas.SetLeftMargin(self.gridcanvas_leftmarg)
+        # self.projy_gridcanvas.SetRightMargin(self.gridcanvas_rightmarg)
+        # # self.projy_gridcanvas = projy_gridcanvas
+
+    def DrawHistOnGridCanvas(self):
+        if 'projx_gridcanvas' not in self or 'projy_gridcanvas':
+            self.MakeGridCanvas()
+        # TODO: Should I do this x and y at the same time, or separately?
+        self.projx_gridcanvas.cd()
+
+
+    def SetCanvasBaseName(self, basename):
+        if 'canvas_basename' in self:
+            print("Plot2D.SetCanvasBaseName: \tWARNING canvas_basename already set. Changing from %s to %s"%(self.canvas_basename, basename))
+        self.canvas_basename = basename
+
+    def MakeUniqueCanvasName(self, i_basename = ""):
+        basename = i_basename
+        if i_basename = "":
+            if 'canvas_basename' not in self:
+                basename = "canvas"
+            else:
+                basename = self.canvas_basename
+        uniq_name = "%s_canvas%03d"%(basename, canvas_counter)
+        self.canvas_counter += 1
+        return uniq_name
+
+        
+
+
     # TODO
     def CopyHistStyle(self, i_hist, reference_hist):
         return
@@ -1854,16 +2143,17 @@ class Plot2D:
 
 
 class Plot1D:
-    def __init__(self, i_data_mnv, i_mc_hist_dict, x_title = "xvar", x_vert_title = "Counts / unit", logx = False, logy = False, do_pinkstat = False, i_ref_hist = False):
+    def __init__(self, i_data_mnv, i_mc_hist_dict, x_title = "xvar", x_vert_title = "Counts / unit", logx = False, logy = False, do_pinkstat = False, i_ref_hist = False, base_model = "Total MC"):
         self.logx = logx
         self.logy = logy
         self.SetAllHists(i_data_mnv, i_mc_hist_dict, i_ref_hist, do_pinkstat)
+        self.base_model
 
     def __contains__(self, attribute_name):
         # Helper to check if something is stored in this
         return hasattr(self, attribute_name)
 
-    def SetTitles(self, x_title, x_vert_title):
+    def SetAxisTitles(self, x_title, x_vert_title):
         self.x_title = x_title
         self.y_title = x_vert_title
 
@@ -1873,6 +2163,7 @@ class Plot1D:
         self.data_syst, self.data_stat = self.GetDataSystAndStat(hist, do_pinkstat)        
         # self.SetMaximum()
 
+    # TODO I maybe need to separate these bc syst isn't always relevant (e.g. before bkgsub)
     def GetDataSystAndStat(self, i_mnv, do_pinkstat):
         # Get the data and stat hist, build them if you haven't yet, pink_stat is an option to draw a pink box instead of separate bars for stat 
         if 'data_syst' in self and 'data_stat' in self:
@@ -2425,7 +2716,72 @@ class Plot1D:
                 leg.AddEntry(0, "", "")
         # store it for now
         self.legend = leg
-        
+
+    def GetBaseLegendEntryList(self, do_data = True, do_mctot = True):
+        entry_list = []
+
+        if do_data and 'data_mnv' in self:
+            dataname = "Data"
+            # TODO: data_syst is always in here the way this is set up
+            if 'data_syst' in self:
+                dataname = "Data (stat+syst)"
+            entry_list.append({"hist": self.data_mnv, "name":dataname, "opt": "PE"})
+        if do_mctot and 'mctot_mnv' in self:
+             #TODO: get model name in this
+            # entry_list.append({"hist": self.mctot_band, "name": "Total MC", "opt": "fl"})
+            entry_list.append({"hist": self.mctot_band, "name": self.mctot_band.GetTitle(), "opt": "fl"})
+        return entry_list
+
+
+    # TODO
+    def GetTypesLegendEntryList(self, do_data = True, do_mctot = True, do_bkg = False, do_ratioonly = False):
+        entry_list = []
+        entry_list = self.GetBaseLegendEntryList(do_data = do_data, do_mctot = do_mctot)
+        if 'types_hists_dict' not in self:
+            print("Plot1D.GetTypesLegendEntryList: \tWARNING: cannot find types hists, will just return default legend entries")
+            return entry_list
+        mc_opt = "fl"
+        if do_ratioonly: mc_opt = "l"
+        for key in self.types_hists_dict:
+            if type(key) == int:
+                if key >= 10: continue
+                # tmp_entry_dict = {"hist": self.types_hists_dict[key], "name": catsnames[key], "opt": mc_opt}
+                tmp_entry_dict = {"hist": self.types_hists_dict[key], "name": self.types_hists_dict[key].GetTitle(), "opt": mc_opt}
+                entry_list.append(entry_dict)
+                if do_bkg and key + 10 in self.types_hists_dict:
+                    # tmp_entry_dict = {"hist": self.types_hists_dict[key + 10], "name": "Bkg %s"%catsnames[key], "opt": mc_opt}
+                    tmp_entry_dict = {"hist": self.types_hists_dict[key + 10], "name": self.types_hists_dict[key + 10].GetTitle(), "opt": mc_opt}
+        # If it's long enough to need two columns and you are missing mctot, put in a blank space
+        if len(entry_list) > 6 and not do_mctot:
+            dummy_entry_dict = {"hist": 0, "name": "", "opt": ""}
+            entry_list.insert(1, dummy_entry_dict)
+        return entry_list
+    
+    def GetCatsLegendEntryList(self, do_data = True, do_mctot = True, do_bkg = True, do_ratioonly = False):
+        entry_list = []
+        entry_list = self.GetBaseLegendEntryList(do_data = do_data, do_mctot = do_mctot)
+        if 'cats_hists_dict' not in self:
+            print("Plot1D.GetCatsLegendEntryList: \tWARNING: cannot find cats hists, will just return default legend entries")
+            return entry_list
+        mc_opt = "fl"
+        if do_ratioonly: mc_opt = "l"
+        for key in self.cats_hists_dict:
+            if type(key) != str:
+                continue
+            if not do_bkg and key in backgrounds:
+                continue
+            # tmp_entry_dict = {"hist": self.types_hists_dict[key], "name": catsnames[key], "opt": mc_opt}
+            tmp_entry_dict = {"hist": self.types_hists_dict[key], "name": self.types_hists_dict[key].GetTitle(), "opt": mc_opt}
+            entry_list.append(entry_dict)
+        # If it's long enough to need two columns and you are missing mctot, put in a blank space
+        if len(entry_list) > 6 and not do_mctot:
+            dummy_entry_dict = {"hist": 0, "name": "", "opt": ""}
+            entry_list.insert(1, dummy_entry_dict)
+        return entry_list
+
+
+    
+
     def DrawHistOnPad(self, pad, do_data = True, do_mctot = True, types_or_cats = "", do_misc = False):
         pad.cd()
         pad.Draw()
