@@ -42,9 +42,9 @@ category_list = [
     # "qelike_neutron",
     "chargedpion",
     "neutralpion",
-    # "other",
-    "multipion",
-    "other_np",
+    "other",
+    # "multipion",
+    # "other_np",
     # "mctot",
 ]
 mc_category_list = [cat for cat in category_list if cat != "data"]
@@ -438,9 +438,7 @@ def TrimTH1DHist(i_hist, sample, doskips=True, dorebin_internal=False):
     if dorebin_internal and local_rebin != 1:
         if new_hist.GetNbinsX() % local_rebin != 0:
             print(new_hist.GetNbinsX())
-            print(
-                "SOMETHING WRONG, binning of new hist is not divisible by rebin. Exiting..."
-            )
+            print("SOMETHING WRONG, binning of new hist is not divisible by rebin. Exiting...")
             sys.exit(1)
         new_hist.Rebin(local_rebin)
     return new_hist
@@ -770,12 +768,7 @@ class logcheb:
         elif order == 3:
             return p[0] + p[1] * x + p[2] * (2.0 * x * x - 1.0)
         elif order == 4:
-            return (
-                p[0]
-                + p[1] * x
-                + p[2] * (2.0 * x * x - 1.0)
-                + p[3] * (4 * x * x * x - 3 * x)
-            )
+            return p[0] + p[1] * x + p[2] * (2.0 * x * x - 1.0) + p[3] * (4 * x * x * x - 3 * x)
 
         else:
             print("WARNING: Polys of order ", order, " not set up. Returning order 1.")
@@ -860,9 +853,7 @@ def GetVarBinning(i_file, var2D_name):
     else:
         bigvarconfig_string = i_file.Get("varsFile").GetTitle()
     # print(bigvarconfig_string)
-    bigvarconfig_dict = json.loads(
-        re.sub("//.*", "", bigvarconfig_string, flags=re.MULTILINE)
-    )
+    bigvarconfig_dict = json.loads(re.sub("//.*", "", bigvarconfig_string, flags=re.MULTILINE))
     if var2D_name in bigvarconfig_dict["2D"].keys():
         var2Dconfig = bigvarconfig_dict["2D"][var2D_name]
         axisvars = [var2Dconfig["xvar"], var2Dconfig["yvar"]]
@@ -973,11 +964,7 @@ def main():
                         continue
                     if hist_category not in category_list:
                         continue
-                    if (
-                        hist_category != "data"
-                        and useTuned > 0
-                        and "tuned" not in hist_type
-                    ):
+                    if hist_category != "data" and useTuned > 0 and "tuned" not in hist_type:
                         continue
                     if dosimulfithists and hist_type not in [
                         "reconstructed_simulfit",
@@ -1048,9 +1035,7 @@ def main():
     for cat in mc_category_list:
         scalename = "h___QElike___" + cat + "___" + scale_var + "___scale"
         fracname = "h___QElike___" + cat + "___" + scale_var + "___fraction"
-        fitfracname = (
-            "h___" + outsample_name + "___" + cat + "___" + scale_var + "___fitfraction"
-        )
+        fitfracname = "h___" + outsample_name + "___" + cat + "___" + scale_var + "___fitfraction"
         scalefrac_mnvh1d_dict[cat] = {
             "scale": dummy_scalevar_mnvh1d.Clone(scalename),
             "fraction": dummy_scalevar_mnvh1d.Clone(fracname),
@@ -1128,9 +1113,7 @@ def main():
             n_universes = 1
         else:
             n_universes = (
-                category_dict[mc_category_list[0]][0]
-                .GetVertErrorBand(raw_univ_name)
-                .GetNHists()
+                category_dict[mc_category_list[0]][0].GetVertErrorBand(raw_univ_name).GetNHists()
             )
         # A handy counter
         n_totunivs += n_universes
@@ -1156,8 +1139,7 @@ def main():
                 tmp_th2d_shortlist = []
                 if univ_name == "cv" or raw_univ_name in skip_univs or key == "data":
                     tmp_th2d_shortlist = [
-                        hist.GetCVHistoWithStatError().Clone()
-                        for hist in category_dict[key]
+                        hist.GetCVHistoWithStatError().Clone() for hist in category_dict[key]
                     ]
                 else:
                     tmp_th2d_shortlist = [
@@ -1305,12 +1287,8 @@ def main():
                         # tmp_max_bin -= up_skipbins[i]
                         tmp_min = fit_range_dict[fit_sample_list[i]][0]
                         tmp_max = fit_range_dict[fit_sample_list[i]][1]
-                        tmp_min_bin = prefit_th1d_dict_shortlist["data"][i].FindFixBin(
-                            tmp_min
-                        )
-                        tmp_max_bin = prefit_th1d_dict_shortlist["data"][i].FindFixBin(
-                            tmp_max
-                        )
+                        tmp_min_bin = prefit_th1d_dict_shortlist["data"][i].FindFixBin(tmp_min)
+                        tmp_max_bin = prefit_th1d_dict_shortlist["data"][i].FindFixBin(tmp_max)
                     tmp_area_scale = 1.0
                     tmp_data_area = prefit_th1d_dict_shortlist["data"][i].Integral(
                         tmp_min_bin, tmp_max_bin
@@ -1319,13 +1297,8 @@ def main():
                         tmp_min_bin, tmp_max_bin
                     )
                     if tmp_mc_area == 0:
-                        print(
-                            "WARNING: MC area is zero for some reason, and i can't scale this."
-                        )
-                        print(
-                            "\tfitbin: %s\tuniv: %s%03d"
-                            % (fitbin_name, raw_univ_name, univ)
-                        )
+                        print("WARNING: MC area is zero for some reason, and i can't scale this.")
+                        print("\tfitbin: %s\tuniv: %s%03d" % (fitbin_name, raw_univ_name, univ))
                     else:
                         tmp_area_scale = tmp_data_area / tmp_mc_area
                     print(
@@ -1401,9 +1374,7 @@ def main():
                         tmp_prefit_mnvh1d = MnvH1D()
                         tmp_prefit_uncut_mnvh1d = MnvH1D()
                         tmp_prefit_mnvh1d = MnvH1D(prefit_th1d_dict[cat].Clone())
-                        tmp_prefit_uncut_mnvh1d = MnvH1D(
-                            prefit_th1d_dict_uncut[cat].Clone()
-                        )
+                        tmp_prefit_uncut_mnvh1d = MnvH1D(prefit_th1d_dict_uncut[cat].Clone())
                         prefit_mnvh1d_name = ""
                         tuned_tag = ""
                         tmp_cat_name = cat
@@ -1417,9 +1388,7 @@ def main():
                             fitbin_name,
                             tuned_tag,
                         )
-                        prefit_mnvh1d_title = "Pre-fit all samples, %s" % (
-                            tmp_range_string
-                        )
+                        prefit_mnvh1d_title = "Pre-fit all samples, %s" % (tmp_range_string)
 
                         # if 'tuned' in cat:
                         #     tmpname = cat.replace('_tuned','')
@@ -1435,9 +1404,7 @@ def main():
                         tmp_prefit_uncut_mnvh1d.SetTitle(
                             "%s, %s" % (prefit_mnvh1d_title, "all bins")
                         )
-                        prefit_mnvh1d_dict_uncut[fitbin][
-                            cat
-                        ] = tmp_prefit_uncut_mnvh1d.Clone()
+                        prefit_mnvh1d_dict_uncut[fitbin][cat] = tmp_prefit_uncut_mnvh1d.Clone()
 
                         prefit_mnvh1d_dict_shortlist[fitbin][cat] = []
                         # for hist in prefit_th1d_dict_shortlist[cat]:
@@ -1448,26 +1415,19 @@ def main():
                             tmp_shortlist_prefit_mnvh1d = MnvH1D(
                                 prefit_th1d_dict_shortlist[cat][i].Clone()
                             )
-                            prefit_shortlist_mnvh1d_name = (
-                                "h___%s___%s___%s_%s___prefit%s"
-                                % (
-                                    fit_sample_list[i],
-                                    tmp_cat_name,
-                                    recoil_type,
-                                    fitbin_name,
-                                    tuned_tag,
-                                )
+                            prefit_shortlist_mnvh1d_name = "h___%s___%s___%s_%s___prefit%s" % (
+                                fit_sample_list[i],
+                                tmp_cat_name,
+                                recoil_type,
+                                fitbin_name,
+                                tuned_tag,
                             )
                             prefit_shortlist_mnvh1d_title = "Pre-fit %s, %s" % (
                                 sample_name_dict[fit_sample_list[i]],
                                 tmp_range_string,
                             )
-                            tmp_shortlist_prefit_mnvh1d.SetName(
-                                prefit_shortlist_mnvh1d_name
-                            )
-                            tmp_shortlist_prefit_mnvh1d.SetTitle(
-                                prefit_shortlist_mnvh1d_title
-                            )
+                            tmp_shortlist_prefit_mnvh1d.SetName(prefit_shortlist_mnvh1d_name)
+                            tmp_shortlist_prefit_mnvh1d.SetTitle(prefit_shortlist_mnvh1d_title)
                             prefit_mnvh1d_dict_shortlist[fitbin][cat].append(
                                 tmp_shortlist_prefit_mnvh1d.Clone()
                             )
@@ -1494,31 +1454,25 @@ def main():
                             )
                         # and same for the sample hists
                         for i in range(len(prefit_th1d_dict_shortlist[cat])):
-                            pre_fitbin_cat_univ_hist_dict_shortlist[fitbin][cat][
-                                i
-                            ].append(prefit_th1d_dict_shortlist[cat][i].Clone())
+                            pre_fitbin_cat_univ_hist_dict_shortlist[fitbin][cat][i].append(
+                                prefit_th1d_dict_shortlist[cat][i].Clone()
+                            )
                             if univ == n_universes - 1:
-                                prefit_mnvh1d_dict_shortlist[fitbin][cat][
-                                    i
-                                ].AddVertErrorBand(
+                                prefit_mnvh1d_dict_shortlist[fitbin][cat][i].AddVertErrorBand(
                                     raw_univ_name,
-                                    pre_fitbin_cat_univ_hist_dict_shortlist[fitbin][
-                                        cat
-                                    ][i],
+                                    pre_fitbin_cat_univ_hist_dict_shortlist[fitbin][cat][i],
                                 )
 
                 # Now we fit everything
                 # Get the fractions of everything first
-                mc_frac_list = GetMCFracList(
-                    prefit_th1d_dict
-                )  # ["mctot"],mc_hist_list)
+                mc_frac_list = GetMCFracList(prefit_th1d_dict)  # ["mctot"],mc_hist_list)
 
                 # Run TFractionFitter, this can be set up very complexly. TODO: Maybe need to consider using more of the internal machinery for skipping bins
                 print("        Running Fraction Fitter... fitbin ", fitbin)
                 fit = RunFractionFitter(prefit_th1d_dict, raw_univ_name, fitbin_name)
                 # This is a list of everything, i think ordered by category?
-                fit_frac_list, fit_frac_err_list, scale_list, scale_err_list = (
-                    GetOutVals(fit, mc_frac_list)
+                fit_frac_list, fit_frac_err_list, scale_list, scale_err_list = GetOutVals(
+                    fit, mc_frac_list
                 )
 
                 # Moved chi2 stuff to "if 'cv'" part at end of this loop
@@ -1542,9 +1496,7 @@ def main():
                     )
                     fit_th1d_dict[mc_category_list[i]] = tmp_fit_th1d.Clone()
 
-                    tmp_fit_th1d_uncut = prefit_th1d_dict_uncut[
-                        mc_category_list[i]
-                    ].Clone()
+                    tmp_fit_th1d_uncut = prefit_th1d_dict_uncut[mc_category_list[i]].Clone()
                     tmp_fit_th1d_uncut.Scale(scale_list[i])
                     tmp_fit_th1d_uncut.SetName(
                         prefit_th1d_dict_uncut[mc_category_list[i]]
@@ -1556,17 +1508,13 @@ def main():
                         .GetTitle()
                         .replace("Pre-fit", "Post-fit")
                     )
-                    fit_th1d_dict_uncut[mc_category_list[i]] = (
-                        tmp_fit_th1d_uncut.Clone()
-                    )
+                    fit_th1d_dict_uncut[mc_category_list[i]] = tmp_fit_th1d_uncut.Clone()
 
                     fit_th1d_shortlist_tmp = []
-                    for j in range(
-                        len(prefit_th1d_dict_shortlist[mc_category_list[i]])
-                    ):
-                        tmp_fit_th1d_short = prefit_th1d_dict_shortlist[
-                            mc_category_list[i]
-                        ][j].Clone()
+                    for j in range(len(prefit_th1d_dict_shortlist[mc_category_list[i]])):
+                        tmp_fit_th1d_short = prefit_th1d_dict_shortlist[mc_category_list[i]][
+                            j
+                        ].Clone()
                         tmp_fit_th1d_short.Scale(scale_list[i])
                         tmp_fit_th1d_short.SetName(
                             prefit_th1d_dict_shortlist[mc_category_list[i]][j]
@@ -1579,9 +1527,7 @@ def main():
                             .replace("Pre-fit", "Post-fit")
                         )
                         fit_th1d_shortlist_tmp.append(tmp_fit_th1d_short.Clone())
-                    fit_th1d_dict_shortlist[mc_category_list[i]] = (
-                        fit_th1d_shortlist_tmp
-                    )
+                    fit_th1d_dict_shortlist[mc_category_list[i]] = fit_th1d_shortlist_tmp
 
                 # Now make the postfit mctot's
                 dummy_mctot_hist = fit_th1d_dict[mc_category_list[0]].Clone(
@@ -1603,20 +1549,14 @@ def main():
 
                 fit_th1d_dict_shortlist_mctottmp = []
                 for i in range(len(fit_th1d_dict_shortlist[mc_category_list[0]])):
-                    dummy_mctot_hist_short = fit_th1d_dict_shortlist[
-                        mc_category_list[0]
-                    ][i].Clone(
+                    dummy_mctot_hist_short = fit_th1d_dict_shortlist[mc_category_list[0]][i].Clone(
                         fit_th1d_dict_shortlist[mc_category_list[0]][i]
                         .GetName()
                         .replace(mc_category_list[0], "mctot")
                     )
                     for cat in mc_category_list[1::]:
-                        dummy_mctot_hist_short.Add(
-                            fit_th1d_dict_shortlist[cat][i].Clone(), 1.0
-                        )
-                    fit_th1d_dict_shortlist_mctottmp.append(
-                        dummy_mctot_hist_short.Clone()
-                    )
+                        dummy_mctot_hist_short.Add(fit_th1d_dict_shortlist[cat][i].Clone(), 1.0)
+                    fit_th1d_dict_shortlist_mctottmp.append(dummy_mctot_hist_short.Clone())
                 fit_th1d_dict_shortlist["mctot"] = fit_th1d_dict_shortlist_mctottmp
 
                 # Now get it all together
@@ -1638,10 +1578,7 @@ def main():
                         fit_th1d_dict["mctot"], "UW,CHI2"
                     )
 
-                    print(
-                        "=-=-=-=-=-=-=-=-= from fit \tchi2: %f\t ndf: %f"
-                        % (fit_chi2, fit_ndf)
-                    )
+                    print("=-=-=-=-=-=-=-=-= from fit \tchi2: %f\t ndf: %f" % (fit_chi2, fit_ndf))
                     print(
                         "=-=-=-=-=-=-=-=-=- pre fit \tchi2: %f\t ndf: %f"
                         % (prefit_chi2, prefit_ndf)
@@ -1668,15 +1605,15 @@ def main():
                     )
                     for i in range(len(mc_category_list)):
                         # store scale factors and fractions from the fit into their own hists for output
-                        scalefrac_mnvh1d_dict[mc_category_list[i]][
-                            "fitfrac"
-                        ].SetBinContent(fitbin, fit_frac_list[i])
-                        scalefrac_mnvh1d_dict[mc_category_list[i]][
-                            "fitfrac"
-                        ].SetBinError(fitbin, fit_frac_err_list[i])
-                        scalefrac_mnvh1d_dict[mc_category_list[i]][
-                            "scale"
-                        ].SetBinContent(fitbin, scale_list[i])
+                        scalefrac_mnvh1d_dict[mc_category_list[i]]["fitfrac"].SetBinContent(
+                            fitbin, fit_frac_list[i]
+                        )
+                        scalefrac_mnvh1d_dict[mc_category_list[i]]["fitfrac"].SetBinError(
+                            fitbin, fit_frac_err_list[i]
+                        )
+                        scalefrac_mnvh1d_dict[mc_category_list[i]]["scale"].SetBinContent(
+                            fitbin, scale_list[i]
+                        )
                         scalefrac_mnvh1d_dict[mc_category_list[i]]["scale"].SetBinError(
                             fitbin, scale_err_list[i]
                         )
@@ -1694,24 +1631,20 @@ def main():
                         )
 
                         # The "fraction" is for just the QElike sample, which takes some extra care
-                        tmp_catint = fit_th1d_dict_shortlist[mc_category_list[i]][
-                            0
-                        ].Integral(
+                        tmp_catint = fit_th1d_dict_shortlist[mc_category_list[i]][0].Integral(
                             1,
                             fit_th1d_dict_shortlist[mc_category_list[i]][0].GetNbinsX(),
                         )
                         tmp_frac = tmp_catint / tmp_mctotint
-                        scalefrac_mnvh1d_dict[mc_category_list[i]][
-                            "fraction"
-                        ].SetBinContent(fitbin, tmp_frac)
-                        scalefrac_mnvh1d_dict[mc_category_list[i]][
-                            "fraction"
-                        ].SetBinError(fitbin, fit_frac_err_list[i])
+                        scalefrac_mnvh1d_dict[mc_category_list[i]]["fraction"].SetBinContent(
+                            fitbin, tmp_frac
+                        )
+                        scalefrac_mnvh1d_dict[mc_category_list[i]]["fraction"].SetBinError(
+                            fitbin, fit_frac_err_list[i]
+                        )
 
                         # Start building mnvh1ds of each hist scaled from fit
-                        tmp_fit_mnvh1d = MnvH1D(
-                            fit_th1d_dict[mc_category_list[i]].Clone()
-                        )
+                        tmp_fit_mnvh1d = MnvH1D(fit_th1d_dict[mc_category_list[i]].Clone())
                         # tmp_fit_mnvh1d.SetName("h___"+outsample_name+"__"+mc_category_list[i]+"___"+fit_var+"_"+fitbin_name+"___fit")
                         # tmp_fit_mnvh1d.SetName(fit_th1d_dict[mc_category_list[i]].GetName())
                         # tmp_fit_mnvh1d.SetTitle(fit_th1d_dict[mc_category_list[i]].GetTitle())
@@ -1728,15 +1661,11 @@ def main():
                             fitbin_name,
                             tuned_tag,
                         )
-                        fit_mnvh1d_title = "Post-fit all samples, %s" % (
-                            tmp_range_string
-                        )
+                        fit_mnvh1d_title = "Post-fit all samples, %s" % (tmp_range_string)
 
                         tmp_fit_mnvh1d.SetName(fit_mnvh1d_name)
                         tmp_fit_mnvh1d.SetTitle(fit_mnvh1d_title)
-                        fit_mnvh1d_dict[fitbin][
-                            mc_category_list[i]
-                        ] = tmp_fit_mnvh1d.Clone()
+                        fit_mnvh1d_dict[fitbin][mc_category_list[i]] = tmp_fit_mnvh1d.Clone()
 
                         tmp_fit_mnvh1d_uncut = MnvH1D(
                             fit_th1d_dict_uncut[mc_category_list[i]].Clone()
@@ -1751,26 +1680,18 @@ def main():
                         ] = tmp_fit_mnvh1d_uncut.Clone()
 
                         fit_mnvh1d_dict_shortlist_tmp = []
-                        for j in range(
-                            len(fit_th1d_dict_shortlist[mc_category_list[i]])
-                        ):
+                        for j in range(len(fit_th1d_dict_shortlist[mc_category_list[i]])):
                             tmp_fit_mnvh1d_short = MnvH1D(
                                 fit_th1d_dict_shortlist[mc_category_list[i]][j].Clone()
                             )
                             # tmp_fit_mnvh1d_short.SetName("h___"+fit_sample_list[j]+"__"+mc_category_list[i]+"___"+fit_var+"_"+fitbin_name+"___fit")
                             tmp_fit_mnvh1d_short.SetName(
-                                fit_th1d_dict_shortlist[mc_category_list[i]][
-                                    j
-                                ].GetName()
+                                fit_th1d_dict_shortlist[mc_category_list[i]][j].GetName()
                             )
                             tmp_fit_mnvh1d_short.SetTitle(
-                                fit_th1d_dict_shortlist[mc_category_list[i]][
-                                    j
-                                ].GetTitle()
+                                fit_th1d_dict_shortlist[mc_category_list[i]][j].GetTitle()
                             )
-                            fit_mnvh1d_dict_shortlist_tmp.append(
-                                tmp_fit_mnvh1d_short.Clone()
-                            )
+                            fit_mnvh1d_dict_shortlist_tmp.append(tmp_fit_mnvh1d_short.Clone())
                         fit_mnvh1d_dict_shortlist[fitbin][
                             mc_category_list[i]
                         ] = fit_mnvh1d_dict_shortlist_tmp
@@ -1781,19 +1702,11 @@ def main():
                     tmp_fit_mctot_mnvh1d.SetTitle(fit_th1d_dict["mctot"].GetTitle())
                     fit_mnvh1d_dict[fitbin]["mctot"] = tmp_fit_mctot_mnvh1d.Clone()
 
-                    tmp_fit_mctot_mnvh1d_uncut = MnvH1D(
-                        fit_th1d_dict_uncut["mctot"].Clone()
-                    )
+                    tmp_fit_mctot_mnvh1d_uncut = MnvH1D(fit_th1d_dict_uncut["mctot"].Clone())
                     # tmp_fit_mctot_mnvh1d_uncut.SetName(tmp_fit_mctot_mnvh1d.GetName()+"_uncut")
-                    tmp_fit_mctot_mnvh1d_uncut.SetName(
-                        fit_th1d_dict_uncut["mctot"].GetName()
-                    )
-                    tmp_fit_mctot_mnvh1d_uncut.SetTitle(
-                        fit_th1d_dict_uncut["mctot"].GetTitle()
-                    )
-                    fit_mnvh1d_dict_uncut[fitbin][
-                        "mctot"
-                    ] = tmp_fit_mctot_mnvh1d_uncut.Clone()
+                    tmp_fit_mctot_mnvh1d_uncut.SetName(fit_th1d_dict_uncut["mctot"].GetName())
+                    tmp_fit_mctot_mnvh1d_uncut.SetTitle(fit_th1d_dict_uncut["mctot"].GetTitle())
+                    fit_mnvh1d_dict_uncut[fitbin]["mctot"] = tmp_fit_mctot_mnvh1d_uncut.Clone()
 
                     fit_mnvh1d_dict_shortlist_mctottmp = []
                     for j in range(len(fit_th1d_dict_shortlist["mctot"])):
@@ -1810,29 +1723,21 @@ def main():
                         fit_mnvh1d_dict_shortlist_mctottmp.append(
                             tmp_fit_mctot_mnvh1d_short.Clone()
                         )
-                    fit_mnvh1d_dict_shortlist[fitbin][
-                        "mctot"
-                    ] = fit_mnvh1d_dict_shortlist_mctottmp
+                    fit_mnvh1d_dict_shortlist[fitbin]["mctot"] = fit_mnvh1d_dict_shortlist_mctottmp
                 # If not on cv, fill the contents for that universe and fitbin and store
                 else:
                     print("        Filling hists for error band ", raw_univ_name, "...")
-                    tmp_catint = fit_th1d_dict_shortlist[mc_category_list[i]][
-                        0
-                    ].Integral(
+                    tmp_catint = fit_th1d_dict_shortlist[mc_category_list[i]][0].Integral(
                         1, fit_th1d_dict_shortlist[mc_category_list[i]][0].GetNbinsX()
                     )
                     for i in range(len(mc_category_list)):
                         cat = mc_category_list[i]
                         # print("                Inside cat loop for ", cat)
                         # Set the bin content for this universes scale/frac
-                        frac_univhist_dict[cat][univ].SetBinContent(
-                            fitbin, fit_frac_list[i]
-                        )
+                        frac_univhist_dict[cat][univ].SetBinContent(fitbin, fit_frac_list[i])
                         # frac_univhist_dict[cat][univ].SetBinError(fitbin,fit_frac_err_list[i])
                         # print (" after set bin contents for frac")
-                        scale_univhist_dict[cat][univ].SetBinContent(
-                            fitbin, scale_list[i]
-                        )
+                        scale_univhist_dict[cat][univ].SetBinContent(fitbin, scale_list[i])
                         # scale_univhist_dict[cat][univ].SetBinError(fitbin,scale_err_list[i])
                         # print (" after set bin contents for scale")
 
@@ -1844,9 +1749,7 @@ def main():
                         fitfrac_univhist_dict[cat][univ].SetBinContent(fitbin, tmp_frac)
 
                         # Make a list of histograms for this universe so we can add all as one error band
-                        fitbin_cat_univ_hist_dict[fitbin][cat].append(
-                            fit_th1d_dict[cat].Clone()
-                        )
+                        fitbin_cat_univ_hist_dict[fitbin][cat].append(fit_th1d_dict[cat].Clone())
                         fitbin_cat_univ_hist_dict_uncut[fitbin][cat].append(
                             fit_th1d_dict_uncut[cat].Clone()
                         )
@@ -1865,9 +1768,7 @@ def main():
                                 fit_th1d_dict_shortlist[cat][j].Clone()
                             )
                             if univ == n_universes - 1:
-                                fit_mnvh1d_dict_shortlist[fitbin][cat][
-                                    j
-                                ].AddVertErrorBand(
+                                fit_mnvh1d_dict_shortlist[fitbin][cat][j].AddVertErrorBand(
                                     raw_univ_name,
                                     fitbin_cat_univ_hist_dict_shortlist[fitbin][cat][j],
                                 )
@@ -1893,9 +1794,7 @@ def main():
                             fit_th1d_dict_shortlist["mctot"][j].Clone()
                         )
                         if univ == n_universes - 1:
-                            fit_mnvh1d_dict_shortlist[fitbin]["mctot"][
-                                j
-                            ].AddVertErrorBand(
+                            fit_mnvh1d_dict_shortlist[fitbin]["mctot"][j].AddVertErrorBand(
                                 raw_univ_name,
                                 fitbin_cat_univ_hist_dict_shortlist[fitbin]["mctot"][j],
                             )
@@ -2206,8 +2105,7 @@ def main():
         if "long" not in out_ndfdict:
             out_ndfdict["long"] = ndf
         plt_data.SetMaximum(
-            max(plt_data.GetMaximum(), prestack.GetMaximum(), poststack.GetMaximum())
-            * 1.2
+            max(plt_data.GetMaximum(), prestack.GetMaximum(), poststack.GetMaximum()) * 1.2
         )
         plt_data.SetMarkerColor(ROOT.kBlack)
         plt_data.SetLineColor(ROOT.kBlack)
@@ -2243,9 +2141,7 @@ def main():
                 mc_cat_name_list[mc_category_list[i]],
                 "fl",
             )
-            fit_mc_hists[mc_category_list[i]].SetFillColor(
-                mc_cat_color_dict[mc_category_list[i]]
-            )
+            fit_mc_hists[mc_category_list[i]].SetFillColor(mc_cat_color_dict[mc_category_list[i]])
             fit_mc_hists[mc_category_list[i]].SetLineColor(
                 ROOT.TColor.GetColorDark(mc_cat_color_dict[mc_category_list[i]])
             )
@@ -2266,9 +2162,7 @@ def main():
         # prechi2_text.Modify()
         prechi2_text.SetTitle("#chi^{2}_{syst} = %.2f" % (round(pre_chi2_syst, 3)))
         prechi2_text.Draw()
-        prechi2_statonly_text.SetTitle(
-            "#chi^{2}_{stat} = %.2f" % (round(pre_chi2_stat, 3))
-        )
+        prechi2_statonly_text.SetTitle("#chi^{2}_{stat} = %.2f" % (round(pre_chi2_stat, 3)))
         prechi2_statonly_text.Draw()
         prelim.Draw()
         canvas.Print("long_mc_vs_data_fitbin%02d_prefit.pdf" % (fitbin))
@@ -2291,9 +2185,7 @@ def main():
         leg.Draw()
         postchi2_text.SetTitle("#chi^{2}_{syst} = %.2f" % (round(post_chi2_syst, 3)))
         postchi2_text.Draw()
-        postchi2_statonly_text.SetTitle(
-            "#chi^{2}_{stat} = %.2f" % (round(post_chi2_stat, 3))
-        )
+        postchi2_statonly_text.SetTitle("#chi^{2}_{stat} = %.2f" % (round(post_chi2_stat, 3)))
         postchi2_statonly_text.Draw()
 
         prelim.Draw()
@@ -2326,17 +2218,11 @@ def main():
             tmp_fitmctot = MnvH1D()
             for cat in mc_category_list:
                 if tmp_first:
-                    tmp_prefitmctot = prefit_mnvh1d_dict_shortlist[fitbin][cat][
-                        sample
-                    ].Clone()
-                    tmp_fitmctot = fit_mnvh1d_dict_shortlist[fitbin][cat][
-                        sample
-                    ].Clone()
+                    tmp_prefitmctot = prefit_mnvh1d_dict_shortlist[fitbin][cat][sample].Clone()
+                    tmp_fitmctot = fit_mnvh1d_dict_shortlist[fitbin][cat][sample].Clone()
                     tmp_first = False
                     continue
-                tmp_prefitmctot.Add(
-                    prefit_mnvh1d_dict_shortlist[fitbin][cat][sample], 1.0
-                )
+                tmp_prefitmctot.Add(prefit_mnvh1d_dict_shortlist[fitbin][cat][sample], 1.0)
                 tmp_fitmctot.Add(fit_mnvh1d_dict_shortlist[fitbin][cat][sample], 1.0)
             # tmp_preareascale = tmp_data.Integral(min_bin, max_xbin)/tmp_prefitmctot.Integral(min_bin, max_xbin)
             # tmp_prefitmctot.Scale(tmp_preareascale)
@@ -2438,13 +2324,9 @@ def main():
                     post_chi2_statonly - pre_chi2_statonly,
                 )
             )
-            tmp_prefitmctot_orig = prefit_mnvh1d_dict_shortlist[fitbin]["mctot"][
-                sample
-            ].Clone()
+            tmp_prefitmctot_orig = prefit_mnvh1d_dict_shortlist[fitbin]["mctot"][sample].Clone()
             # tmp_prefitmctot_orig.SetLineColor(ROOT.kRed)
-            tmp_fitmctot_orig = fit_mnvh1d_dict_shortlist[fitbin]["mctot"][
-                sample
-            ].Clone()
+            tmp_fitmctot_orig = fit_mnvh1d_dict_shortlist[fitbin]["mctot"][sample].Clone()
             # tmp_fitmctot_orig.SetLineColor(ROOT.kRed)
 
             # pre_chi2_orig = plotter.Chi2DataMC(tmp_data,tmp_prefitmctot_orig)
@@ -2548,37 +2430,25 @@ def main():
                 leg.AddEntry(plt_data, "Data", "pe")
                 leg.AddEntry(plt_prefit_mctot, "MC Error", "fl")
                 for i in range(len(mc_category_list)):
-                    prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][
-                        sample
-                    ].SetFillColor(mc_cat_color_dict[mc_category_list[i]])
-                    prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][
-                        sample
-                    ].SetLineColor(
+                    prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][sample].SetFillColor(
+                        mc_cat_color_dict[mc_category_list[i]]
+                    )
+                    prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][sample].SetLineColor(
                         ROOT.TColor.GetColorDark(mc_cat_color_dict[mc_category_list[i]])
                     )
                     leg.AddEntry(
-                        prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][
-                            sample
-                        ],
+                        prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][sample],
                         mc_cat_name_list[mc_category_list[i]],
                         "fl",
                     )
-                    prestack.Add(
-                        prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][
-                            sample
-                        ]
+                    prestack.Add(prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][sample])
+                    fit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][sample].SetFillColor(
+                        mc_cat_color_dict[mc_category_list[i]]
                     )
-                    fit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][
-                        sample
-                    ].SetFillColor(mc_cat_color_dict[mc_category_list[i]])
-                    fit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][
-                        sample
-                    ].SetLineColor(
+                    fit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][sample].SetLineColor(
                         ROOT.TColor.GetColorDark(mc_cat_color_dict[mc_category_list[i]])
                     )
-                    poststack.Add(
-                        fit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][sample]
-                    )
+                    poststack.Add(fit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][sample])
                 plt_data.SetMaximum(
                     max(
                         plt_data.GetMaximum(),
@@ -2618,9 +2488,9 @@ def main():
                 leg.AddEntry(plt_data, "Data", "pe")
                 leg.AddEntry(plt_prefit_mctot, "MC Error", "fl")
                 for i in range(len(mc_category_list)):
-                    tmp_prefit_uncut = prefit_mnvh1d_dict_shortlist[fitbin][
-                        mc_category_list[i]
-                    ][sample]
+                    tmp_prefit_uncut = prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][
+                        sample
+                    ]
                     tmp_prefit = TrimMnvH1DHist(
                         i_hist=tmp_prefit_uncut,
                         sample=fit_sample_list[sample],
@@ -2631,14 +2501,12 @@ def main():
                     tmp_prefit.SetLineColor(
                         ROOT.TColor.GetColorDark(mc_cat_color_dict[mc_category_list[i]])
                     )
-                    leg.AddEntry(
-                        tmp_prefit, mc_cat_name_list[mc_category_list[i]], "fl"
-                    )
+                    leg.AddEntry(tmp_prefit, mc_cat_name_list[mc_category_list[i]], "fl")
                     prestack.Add(tmp_prefit)
 
-                    tmp_fit_uncut = prefit_mnvh1d_dict_shortlist[fitbin][
-                        mc_category_list[i]
-                    ][sample]
+                    tmp_fit_uncut = prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[i]][
+                        sample
+                    ]
                     tmp_fit = TrimMnvH1DHist(
                         i_hist=tmp_fit_uncut,
                         sample=fit_sample_list[sample],
@@ -2673,9 +2541,7 @@ def main():
             hiedge = dummy_scalevar_th1d.GetXaxis().GetBinUpEdge(int(fitbin))
 
             tmp_data.SetTitle(
-                prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[0]][
-                    sample
-                ].GetTitle()
+                prefit_mnvh1d_dict_shortlist[fitbin][mc_category_list[0]][sample].GetTitle()
             )
 
             plt_prefit_mctot.SetFillColorAlpha(ROOT.kRed, 0.3)
@@ -2689,16 +2555,13 @@ def main():
             plt_prefit_mctot.Draw("E2 E0 same")
             tmp_data.Draw("AP E1 X0 same")
             leg.Draw()
-            chi2_text.DrawLatex(
-                0.65 + legleft, 0.6, "#chi^{2} = %.2f" % (round(pre_chi2, 3))
-            )
+            chi2_text.DrawLatex(0.65 + legleft, 0.6, "#chi^{2} = %.2f" % (round(pre_chi2, 3)))
             prelim.DrawLatex(0.65 + legleft, 0.5, "MINER#it{#nu}A Work in Progress")
 
             # canvas.Print("%s_prefitvsdata_fitbin%02d.png" %(fit_sample_list[sample],fitbin))
 
             canvas.Print(
-                "%s_mc_vs_data_fitbin%02d_prefit.pdf("
-                % (fit_sample_list[sample], fitbin)
+                "%s_mc_vs_data_fitbin%02d_prefit.pdf(" % (fit_sample_list[sample], fitbin)
             )
             if fitbin == 1:
                 canvas.Print(
@@ -2714,9 +2577,7 @@ def main():
             post_title = "Post-fit, " + str(loedge) + " < Q^{2}_{QE} <" + str(hiedge)
             tmp_data.SetTitle(post_title)
             tmp_data.SetTitle(
-                fit_mnvh1d_dict_shortlist[fitbin][mc_category_list[0]][
-                    sample
-                ].GetTitle()
+                fit_mnvh1d_dict_shortlist[fitbin][mc_category_list[0]][sample].GetTitle()
             )
 
             plt_fit_mctot = tmp_fitmctot_orig.GetCVHistoWithError(True, False)
@@ -2729,9 +2590,7 @@ def main():
             plt_fit_mctot.Draw("E2 E0 same")
             tmp_data.Draw("AP E1 X0 same")
             leg.Draw()
-            chi2_text.DrawLatex(
-                0.65 + legleft, 0.6, "#chi^{2} = %.2f" % (round(post_chi2, 3))
-            )
+            chi2_text.DrawLatex(0.65 + legleft, 0.6, "#chi^{2} = %.2f" % (round(post_chi2, 3)))
             prelim.DrawLatex(0.45 + legleft, 0.57, "MINER#it{#nu}A Work in Progress")
 
             canvas.Modified()
@@ -2748,8 +2607,7 @@ def main():
                     "Title:%s" % (tmp_data.GetTitle()),
                 )
             canvas.Print(
-                "%s_mc_vs_data_fitbin%02d_postfit.pdf"
-                % (fit_sample_list[sample], fitbin)
+                "%s_mc_vs_data_fitbin%02d_postfit.pdf" % (fit_sample_list[sample], fitbin)
             )
 
             print("")
@@ -2863,9 +2721,7 @@ def main():
         "QElike2track": ROOT.TColor.GetColorDark((mc_cat_color_dict["qelike_proton"])),
         "TrackSideband": ROOT.TColor.GetColorDark((mc_cat_color_dict["chargedpion"])),
         "BlobSideband": ROOT.TColor.GetColorDark((mc_cat_color_dict["neutralpion"])),
-        "MultipBlobSideband": ROOT.TColor.GetColorDark(
-            (mc_cat_color_dict["multipion"])
-        ),
+        "MultipBlobSideband": ROOT.TColor.GetColorDark((mc_cat_color_dict["multipion"])),
     }
     # sample_name_dict = {
     #     "QElike": "Signal Sample",
@@ -2884,9 +2740,7 @@ def main():
     # areascale_canvas.Draw()
     areascale_canvas.SetLogx()
 
-    ROOT.gStyle.SetEndErrorSize(
-        10
-    )  # This makes the ticks at the end of the error bars longer
+    ROOT.gStyle.SetEndErrorSize(10)  # This makes the ticks at the end of the error bars longer
 
     areascale_cvhist_list = []
     areascale_band_list = []
