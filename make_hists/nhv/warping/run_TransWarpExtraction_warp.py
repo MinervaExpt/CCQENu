@@ -49,6 +49,21 @@ exclude_bins = {
 # unfolding_model = "MnvTune4.3.1"
 unfolding_model = "MnvTune2.0.1"
 
+warp_model_list = [
+    "MnvTunev4.3",
+    "MnvTunev4.3.1",
+    "MnvTunev2.0.1_elastic",
+    "MnvTunev2.0.1_absorption",
+    "MnvTunev2.0.1_no2p2htune",
+    "MnvTunev2.0.1_datamcfit_2d",
+    "MnvTunev2.0.1_datamcfitbkg_2d",
+    "MnvTunev2.0.1_datamcfit_1deavail",
+    "MnvTunev2.0.1_datamcfitbkg_1deavail",
+    "MnvTunev2.0.1_datamcfit_1dptmu",
+    "MnvTunev2.0.1_datamcfitbkg_1dptmu",
+    "MnvTunev1.0.1"
+]
+
 exclude_models = [
     "MnvTunev4.3",
     "MnvTunev4.3.1",
@@ -209,6 +224,24 @@ if not os.path.exists(unfoldingmodel_input_dirbase):
 
 model_list = [model for model in os.listdir(eventloopout_dirbase) if (os.path.isdir(os.path.join(eventloopout_dirbase,model)) and model not in exclude_models)]
 print(model_list)
+
+# NEW 11/26
+i_warp_file_list = []
+i_base_file = ""
+found_base_file = False
+for i_file_path in os.listdir(output_warp_dirbase):
+    for model in warp_model_list:
+        if model == unfolding_model and not found_base_file:
+            print("found base model file: %s"%i_file_path)
+            i_base_file = i_file_path
+            found_base_file = False
+            continue
+        if "_%swarp_" in os.listdir(output_warp_dirbase):
+            i_model_list.append(model)
+            i_warp_file_list.append(i_file_path)
+print(i_model_list)
+print(i_warp_file_list)
+print(i_base_file)
 
 
 # This is for the outputs of this script
