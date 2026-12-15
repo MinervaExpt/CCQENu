@@ -112,7 +112,12 @@ public:
   std::map<const std::string, Category> GetCategories(){
     return m_categories;
   }
- 
+  std::vector<std::string> GetSignals() const {
+      return m_signals;
+  }
+  std::vector<std::string> GetBackgrounds() const {
+      return m_backgrounds;
+  }
 };
 // end of class
 } // end namespace
