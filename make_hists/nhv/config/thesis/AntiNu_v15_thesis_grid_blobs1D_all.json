@@ -27,7 +27,7 @@
   "DoTypes": true,
   "pdg": -14,
   "mcRecoToCSV": false,
-  "statusbar": false,
+  "statusbar": true,
   "runsamples": [
     "${MYSAMPLE}"
   ],
