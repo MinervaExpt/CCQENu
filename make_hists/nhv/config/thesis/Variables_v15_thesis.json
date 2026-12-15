@@ -438,7 +438,7 @@
       "reco": "EAvailGeV",
       "true": "TrueEAvailGeV",
       "name": "EAvail",
-      "title": "E_{Avail}",
+      "title": "E_{Avail}^{}",
       "units": "GeV",
       "bins": [
         0.0,
@@ -456,7 +456,7 @@
       "reco": "PperpMuGeV",
       "true": "TruePperpMuGeV",
       "name": "ptmu",
-      "title": "muon p_{T}",
+      "title": "p_{T}",
       "units": "GeV/c",
       "bins": [
         0,
@@ -481,7 +481,7 @@
       "true": "TruePparMuGeV",
       "name": "pzmu",
       // "title": "muon p_{||} (GeV/c)",
-      "title": "muon p_{||}",
+      "title": "p_{||}",
       "units": "GeV/c",
       "bins": [
         1.5,

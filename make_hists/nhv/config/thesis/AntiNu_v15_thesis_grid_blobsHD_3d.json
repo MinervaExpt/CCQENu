@@ -7,7 +7,7 @@
   "samplesFile": "${CCQEMAT}/nhv/config/thesis/AntiNuSamples_v15_thesis_recoonly.json",
   "paramsFile": "${CCQEMAT}/nhv/config/thesis/AntiNuParams_v15_thesis_3d.json",
   "warpdriverFile": "${CCQEMAT}/config/thesis/AntiNuWarps_v15.json",
-  "outRoot": "Thesis_blobshd_3dblobs_noselection_${MYPLAYLIST}_${MYMODEL}",
+  "outRoot": "Thesis_${MYSAMPLE}_2dplots_3dblobs_noselection_December2026_${MYPLAYLIST}_${MYMODEL}",
   "scalefileIn": "${CCQEMAT}/data/bkgfitting_sidebands_${MYMODEL}_FractionFitOutVals_June2026.root",
   "prescale": 999,
   "playlist": "${MYPLAYLIST}",
@@ -30,6 +30,17 @@
   "statusbar": false,
   "runsamples": [
     "${MYSAMPLE}"
+  ],
+  "runcategories": [
+    // "qelike_neutron",
+    // "qelike_proton",
+    // "qelikenot",
+    // "multipion",
+    // "other_np",
+    "qelike",
+    "chargedpion",
+    "neutralpion",
+    "other"
   ],
   "AnalyzeVariables": [],
   "Analyze2DVariables": [

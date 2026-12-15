@@ -7,16 +7,16 @@
         "reco": "QElike",
         "phase_space": "phase_space",
         "signal": [
-            "qelike_neutron",
-            "qelike_proton",
+            // "qelike_neutron",
+            // "qelike_proton",
             "qelike"
         ],
         "background": [
             "neutralpion",
             "chargedpion",
-            "multipion",
-            "other",
-            "other_np" //,
+            // "multipion",
+            // "other_np",
+            "other" //,
             // "qelikenot"
         ],
         "categories": {
@@ -45,6 +45,11 @@
                     "selected_reco"
                 ]
             },
+            "other_np": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
             "multipion": {
                 "for": [
                     "selected_reco"
@@ -55,17 +60,12 @@
                     "selected_reco"
                 ]
             },
-            "other_np": {
+            "qelikenot": {
+                // "for": ["selected_reco", "selected_truth", "truth", "response"]                
                 "for": [
                     "selected_reco"
                 ]
-            } //,
-            // "qelikenot": {
-            //     // "for": ["selected_reco", "selected_truth", "truth", "response"]                
-            //     "for": [
-            //         "selected_reco"
-            //     ]
-            // }
+            }
         },
         "legend_entries": {
             "data": "Data",
@@ -85,16 +85,16 @@
         "reco": "QElike1track",
         "phase_space": "phase_space",
         "signal": [
-            "qelike_neutron",
-            "qelike_proton",
+            // "qelike_neutron",
+            // "qelike_proton",
             "qelike"
         ],
         "background": [
             "neutralpion",
             "chargedpion",
-            "multipion",
-            "other",
-            "other_np" //,
+            // "multipion",
+            // "other_np",
+            "other" //,
             // "qelikenot"
         ],
         "categories": {
@@ -123,105 +123,26 @@
                     "selected_reco"
                 ]
             },
-            "multipion": {
-                "for": [
-                    "selected_reco"
-                ]
-            },
-            "other": {
-                "for": [
-                    "selected_reco"
-                ]
-            },
-            "other_np": {
-                "for": [
-                    "selected_reco"
-                ]
-            } //,
-            // "qelikenot": {
-            //     // "for": ["selected_reco", "selected_truth", "truth", "response"]                
-            //     "for": [
-            //         "selected_reco"
-            //     ]
-            // }
+            // "other_np": {
+            "for": [
+                "selected_reco"
+            ]
         },
-        "legend_entries": {
-            "data": "Data",
-            "qelike": "QElike",
-            // "qelike_neutron": "QElike Neutron",
-            // "qelike_proton": "QElike Proton",
-            "neutralpion": "1#pi^{0}",
-            "chargedpion": "1#pi^{+/-}",
-            "multipion": "N#pi",
-            "other": "Other",
-            "other_np": "Other" //,
-            // "qelikenot": "QELike Not"
-        }
-    },
-    "QElike2track": {
-        "name": "QElike2track",
-        "reco": "QElike2track",
-        "phase_space": "phase_space",
-        "signal": [
-            "qelike_neutron",
-            "qelike_proton",
-            "qelike"
-        ],
-        "background": [
-            "neutralpion",
-            "chargedpion",
-            "multipion",
-            "other",
-            "other_np" //,
-            // "qelikenot"
-        ],
-        "categories": {
-            "qelike": {
-                "for": [
-                    "selected_reco"
-                ]
-            },
-            "qelike_neutron": {
-                "for": [
-                    "selected_reco"
-                ]
-            },
-            "qelike_proton": {
-                "for": [
-                    "selected_reco"
-                ]
-            },
-            "neutralpion": {
-                "for": [
-                    "selected_reco"
-                ]
-            },
-            "chargedpion": {
-                "for": [
-                    "selected_reco"
-                ]
-            },
-            "multipion": {
-                "for": [
-                    "selected_reco"
-                ]
-            },
-            "other": {
-                "for": [
-                    "selected_reco"
-                ]
-            },
-            "other_np": {
-                "for": [
-                    "selected_reco"
-                ]
-            } //,
-            // "qelikenot": {
-            //     // "for": ["selected_reco", "selected_truth", "truth", "response"]                
-            //     "for": [
-            //         "selected_reco"
-            //     ]
-            // }
+        "multipion": {
+            "for": [
+                "selected_reco"
+            ]
+        },
+        "other": {
+            "for": [
+                "selected_reco"
+            ]
+        },
+        "qelikenot": {
+            // "for": ["selected_reco", "selected_truth", "truth", "response"]                
+            "for": [
+                "selected_reco"
+            ]
         },
         "legend_entries": {
             "data": "Data",
@@ -232,8 +153,86 @@
             "chargedpion": "1#pi^{+/-}",
             "multipion": "N#pi",
             "other": "Other",
-            "other_np": "Other" //,
-            // "qelikenot": "QELike Not"
+            "other_np": "Other",
+            "qelikenot": "QELike Not"
+        }
+    },
+    "QElike2track": {
+        "name": "QElike2track",
+        "reco": "QElike2track",
+        "phase_space": "phase_space",
+        "signal": [
+            // "qelike_neutron",
+            // "qelike_proton",
+            "qelike"
+        ],
+        "background": [
+            "neutralpion",
+            "chargedpion",
+            // "multipion",
+            // "other_np",
+            "other" //,
+            // "qelikenot"
+        ],
+        "categories": {
+            "qelike": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "qelike_neutron": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "qelike_proton": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "neutralpion": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "chargedpion": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "other_np": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "multipion": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "other": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "qelikenot": {
+                // "for": ["selected_reco", "selected_truth", "truth", "response"]                
+                "for": [
+                    "selected_reco"
+                ]
+            }
+        },
+        "legend_entries": {
+            "data": "Data",
+            "qelike": "QElike",
+            "qelike_neutron": "QElike Neutron",
+            "qelike_proton": "QElike Proton",
+            "neutralpion": "1#pi^{0}",
+            "chargedpion": "1#pi^{+/-}",
+            "multipion": "N#pi",
+            "other": "Other",
+            "other_np": "Other",
+            "qelikenot": "QELike Not"
         }
     },
     "QElike2trackNoPID": {

@@ -31,6 +31,17 @@
   "runsamples": [
     "${MYSAMPLE}"
   ],
+  "runcategories": [
+    // "qelike_neutron",
+    // "qelike_proton",
+    // "qelikenot",
+    // "multipion",
+    // "other_np",
+    "qelike",
+    "chargedpion",
+    "neutralpion",
+    "other"
+  ],
   "AnalyzeVariables": [
     "PrimaryProtonScore",
     "PrimaryProtonScore1"
