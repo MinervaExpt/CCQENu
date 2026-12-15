@@ -334,7 +334,12 @@ int main(const int argc, const char *argv[]) {
     cutsConfig.Read(cutsfilename);
     std::string cuts = cutsConfig.ToString();  // used later for printing out, moved up here to trip any unset environ errors to avoid crashes at the end of the loop
 
-
+    std::vector<std::string> categoriesToDo = {};
+    bool catstodoset = false;
+    if (config.IsMember("runcategories")) {
+        categoriesToDo = config.GetStringVector("runcategories");
+        catstodoset = true;
+    }
     std::string samplesfilename = config.GetString("samplesFile");
     NuConfig samplesConfig;
     std::vector<string> samplesToDo = config.GetStringVector("runsamples");  // get the master list.
@@ -382,6 +387,31 @@ int main(const int argc, const char *argv[]) {
             std::string cname = category.first;
             // tag = name + "___" + cname;
             // std::cout << "make a tag " << tag << std::endl;
+            bool foundcat = false;
+            for (auto sig : sample.GetSignals()) {
+                if (cname == sig) {
+                    foundcat = true;
+                    break;
+                }
+            }
+            for (auto bkg : sample.GetBackgrounds()) {
+                if (cname == bkg) {
+                    foundcat = true;
+                    break;
+                }
+            }
+            if (!foundcat) {
+                std::cout << " skipping cat "<< cname << "for sample" << name << "because not in signal or backgrounds" << std::endl;
+                continue;
+            }
+            if (catstodoset) {
+                for (auto cat : categoriesToDo) {
+                    if (cname == cat) {
+                        foundcat = true;
+                        break;
+                    }
+                }
+            }
             if (!dowarp) {
                 tag = sample.GetName() + "___" + cname;
                 std::cout << "make a tag " << tag << std::endl;
