@@ -43,6 +43,7 @@ enum fit_type{
     int fLastBin;
     std::map<const std::string, int> fFirstBinMap;
     std::map<const std::string, int> fLastBinMap;
+    std::map<const std::string, int> fRebinMap;
     int fNdim;
     fit_type fType;
     bool fDoFit;
@@ -50,7 +51,8 @@ enum fit_type{
   public:
     //CTOR
    MultiScaleFactors(const std::map<const std::string, std::vector<TH1D*> > unfitHists, const std::map<const std::string, TH1D*> dataHist, const std::map<const std::string, bool> Include, const fit_type type, const int firstBin = 1, const int lastBin = -1);
-   MultiScaleFactors(const std::map<const std::string, std::vector<TH1D*> > unfitHists, const std::map<const std::string, TH1D*> dataHist, const std::map<const std::string, bool> Include, const fit_type type, const std::map<const std::string, int> firstBinMap, const std::map<const std::string, int> lastBinMap);
+   MultiScaleFactors(const std::map<const std::string, std::vector<TH1D*> > unfitHists, const std::map<const std::string, TH1D*> dataHist, const std::map<const std::string, bool> Include, const fit_type type, std::map<const std::string, int> firstBinMap, std::map<const std::string, int> lastBinMap);
+   MultiScaleFactors(const std::map<const std::string, std::vector<TH1D*> > unfitHists, const std::map<const std::string, TH1D*> dataHist, const std::map<const std::string, bool> Include, const fit_type type, std::map<const std::string, int> firstBinMap, std::map<const std::string, int> lastBinMap, std::map<const std::string, int> rebinMap);
 
    unsigned int NDim() const override;
 

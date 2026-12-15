@@ -27,6 +27,7 @@ MultiScaleFactors::MultiScaleFactors(const std::map<const std::string, std::vect
         check = fNdim;
         fFirstBinMap[side.first] = firstBin;
         fLastBinMap[side.first] = lastBin;
+        fRebinMap[side.first] = 1;
     }
     std::cout << " made the MultiScaleFactor" << std::endl;
 }
@@ -35,9 +36,31 @@ MultiScaleFactors::MultiScaleFactors(const std::map<const std::string, std::vect
                                      const std::map<const std::string, TH1D*> dataHist,
                                      const std::map<const std::string, bool> include,
                                      fit_type type,
-                                     const std::map<const std::string, int> firstBinMap,
-                                     const std::map<const std::string, int> lastBinMap)
+                                     std::map<const std::string, int> firstBinMap,
+                                     std::map<const std::string, int> lastBinMap)
     : IBaseFunctionMultiDimTempl<double>(), fUnfitHists(unfitHists), fDataHist(dataHist), fInclude(include), fType(type), fFirstBinMap(firstBinMap), fLastBinMap(lastBinMap), fDoFit(true) {
+    int check = 0;
+
+    for (auto side : fUnfitHists) {
+        fNdim = side.second.size();
+        if (check != 0 && fNdim != check) {
+            std::cout << " inconsistent number of fit templates" << check << side.first << fNdim << std::endl;
+        }
+        check = fNdim;
+        fRebinMap[side.first] = 1;
+    }
+    std::cout << " made the MultiScaleFactor" << std::endl;
+}
+
+MultiScaleFactors::MultiScaleFactors(const std::map<const std::string, std::vector<TH1D*>> unfitHists,
+                                     const std::map<const std::string, TH1D*> dataHist,
+                                     const std::map<const std::string, bool> include,
+                                     fit_type type,
+                                     std::map<const std::string, int> firstBinMap,
+                                     std::map<const std::string, int> lastBinMap,
+                                     std::map<const std::string, int> rebinMap
+                                    )
+    : IBaseFunctionMultiDimTempl<double>(), fUnfitHists(unfitHists), fDataHist(dataHist), fInclude(include), fType(type), fFirstBinMap(firstBinMap), fLastBinMap(lastBinMap), fDoFit(true), fRebinMap(rebinMap){
     int check = 0;
     for (auto side : fUnfitHists) {
         fNdim = side.second.size();
@@ -48,7 +71,6 @@ MultiScaleFactors::MultiScaleFactors(const std::map<const std::string, std::vect
     }
     std::cout << " made the MultiScaleFactor" << std::endl;
 }
-
 unsigned int MultiScaleFactors::NDim() const {
     if (!fDoFit)
         return 0;
@@ -70,11 +92,12 @@ double MultiScaleFactors::DoEval(const double* parameters) const {
 #endif
     for (auto const sample : fUnfitHists) {  // loop over samples
         std::string whichsample = sample.first;
+
         if (!fInclude.at(whichsample)) continue;  // skip some samples
         int firstbin = fFirstBinMap.at(whichsample);
         int lastbin = fLastBinMap.at(whichsample);
-        for (int whichBin = firstbin; whichBin <= fLastBin; ++whichBin) {
-        // for (int whichBin = fFirstBin; whichBin <= fLastBin; ++whichBin) {
+        for (int whichBin = firstbin; whichBin <= lastbin; ++whichBin) {
+        // for (int whichBin = firstbin; whichBin <= lastbin; whichBin += fRebinMap.at(whichsample)) {
             double fitSum = 0.0;
             double unfitSum = 0.0;
             std::vector<double> UnfitContent;
@@ -108,6 +131,20 @@ double MultiScaleFactors::DoEval(const double* parameters) const {
                 // chi2 += 2. * TMath::Log(TMath::Poisson(dataContent, fitSum));
             }
             if (fType == kBarlowBeeston) {
+                
+                double logLyn = 0.0;
+                double logLmn = 0.0;
+                if (fitSum != 0.0) logLyn += dataContent * TMath::Log(fitSum) - fitSum;
+                if (dataContent != 0.0) logLmn += dataContent * TMath::Log(dataContent) - dataContent;
+
+                for (int j = 0; j < fNdim; j++) {
+                    double mprefit_ij = UnfitContent[j];
+                    double mfit_ij = FitContent[j];
+                    if (mfit_ij != 0.0) logLyn += mprefit_ij * TMath::Log(mfit_ij) - mfit_ij;
+                    if (mprefit_ij != 0.0) logLmn += mprefit_ij * TMath::Log(mprefit_ij) - mprefit_ij;
+                }
+                // chi2 += -2.0 * logLyn + 2.0 * logLmn;
+                chi2 += -2.0 * logLyn;
                 // double logLdata = 0.0;
                 // double logLpred = 0.0;
                 // if (dataContent != 0) logLdata += dataContent * TMath::Log(dataContent) - dataContent;
@@ -124,15 +161,15 @@ double MultiScaleFactors::DoEval(const double* parameters) const {
                 // }
                 // chi2 += -2. * logLpred + 2. * logLdata;
 
-                if (fitSum != 0) chi2 += (dataContent * TMath::Log(fitSum) - fitSum);
-                for (int j = 0; j < fNdim; j++) {
-                    double ti = 1 - (dataContent/fitSum);
-                    double denom = 1 + parameters[j]*ti;
-                    double Aji = 0.0;
-                    if (denom != 0) Aji = UnfitContent[j]/denom;
-                    // if (FitContent[j] != 0) chi2 -= UnfitContent[j] * TMath::Log(FitContent[j]) - FitContent[j];
-                    if (Aji != 0) chi2 += UnfitContent[j] * TMath::Log(Aji) - Aji;
-                }
+                // if (fitSum != 0) chi2 += (dataContent * TMath::Log(fitSum) - fitSum);
+                // for (int j = 0; j < fNdim; j++) {
+                //     double ti = 1 - (dataContent/fitSum);
+                //     double denom = 1 + parameters[j]*ti;
+                //     double Aji = 0.0;
+                //     if (denom != 0) Aji = UnfitContent[j]/denom;
+                //     // if (FitContent[j] != 0) chi2 -= UnfitContent[j] * TMath::Log(FitContent[j]) - FitContent[j];
+                //     if (Aji != 0) chi2 += UnfitContent[j] * TMath::Log(Aji) - Aji;
+                // }
             }
 #ifdef DEBUG
             std::cout << whichsample << "Fit Sum: " << fitSum << ", Data: " << dataContent << ", Difference: " << diff << ", Error: " << dataErr << ", chi2" << chi2 << std::endl;

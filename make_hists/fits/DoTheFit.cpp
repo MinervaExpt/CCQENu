@@ -332,14 +332,59 @@ int DoTheFit(std::map<const std::string, std::vector<PlotUtils::MnvH1D*>> fitHis
     // takes the histograms in unfitHists[sample][category], fits to dataHist by combining all the samples by changing the normalization of the category templates and then makes fitHists[sample][category] which contains the best template fit for each universe.
     // writes the chi2 value, parameters and covariance of the parameters into the output root file but does not return them.
 
+    std::map<std::string, int> rebinMap{
+        {"QElike", 1}, {"TrackSideband", 4}, {"BlobSideband", 4}, {"MultipBlobSideband", 4}};
 
+    for (auto sample : dataHist) {
+        dataHist.at(sample.first)->Rebin(rebinMap.at(sample.first));
+        for (auto hist : unfitHists.at(sample.first)) {
+            hist->Rebin(rebinMap.at(sample.first));
+        }
+    }
     // TODO: jank hard coding things
-    std::map<std::string, int> lowBinMap { 
-        {"QElike", 0}, {"TrackSideband", 2}, {"BlobSideband", 4}, {"MultipBlobSideband", 6} 
-    };
-    std::map<std::string, int> hiBinMap {
-        {"QElike", hiBin}, {"TrackSideband", 8}, {"BlobSideband", hiBin}, { "MultipBlobSideband", hiBin}
-    };
+    std::map<const std::string, int> lowBinMap{
+        {"QElike", 1}, {"TrackSideband", dataHist.at("TrackSideband")->FindFixBin(0.15)}, {"BlobSideband", dataHist.at("BlobSideband")->FindFixBin(0.15)}, {"MultipBlobSideband", 6}};
+    std::map<const std::string, int> hiBinMap{
+        {"QElike", dataHist.at("QElike")->GetNbinsX()}, {"TrackSideband", dataHist.at("TrackSideband")->FindFixBin(0.65)}, {"BlobSideband", dataHist.at("TrackSideband")->FindFixBin(0.65)}, {"MultipBlobSideband", hiBin}};
+
+    for (auto sample : dataHist) {
+        if (sample.first == "MultipBlobSideband") {
+            lowBinMap["MultipBlobSideband"] = dataHist.at("MultipBlobSideband")->FindFixBin(0.35);
+            hiBinMap["MultipBlobSideband"] = dataHist.at("MultipBlobSideband")->FindFixBin(0.85);
+        }
+    }
+
+    // for (auto sample : dataHist) {
+    //     std::string name = sample.first;
+    //     int rebin = rebinMap.at(name);
+    //     int lowbin = lowBinMap.at(name);
+    //     int hibin = hiBinMap.at(name);
+
+    //     int keepbins = hibin - lowbin + 1;
+    //     if (keepbins % rebin != 0) {
+    //         int smaller = 0;
+    //         int bigger = 0;
+    //         int addbins = rebin - keepbins % rebin;
+    //         int subbins = keepbins % rebin;
+    //         bool do_remove = false;
+    //         if (addbins + keepbins > dataHist.at(name)->GetNbinsX()){
+    //             do_remove = true;
+    //         }
+    //         if (addbins < subbins && !do_remove) {
+    //             smaller = floor(double(addbins) / 2.0);
+    //             bigger = ceil(double(addbins) / 2.0);
+    //             if (lowbin - smaller < 1 || hibin + bigger > dataHist.at(name)->GetNbinsX()) do_remove = true;
+    //         } else if (addbins > subbins || do_remove) {
+    //             smaller = -floor(double(subbins) / 2.0);
+    //             bigger = -ceil(double(subbins) / 2.0);
+    //         } else {
+    //             smaller = floor(double(addbins) / 2.0);
+    //             bigger = ceil(double(addbins) / 2.0);
+    //         }
+    //         lowBinMap[name] -= smaller;
+    //         hiBinMap[name] += bigger;
+    //     }
+    // }
 
     // make a fitter
     auto* mini2 = new ROOT::Minuit2::Minuit2Minimizer(ROOT::Minuit2::kCombined);
@@ -450,16 +495,20 @@ int DoTheFit(std::map<const std::string, std::vector<PlotUtils::MnvH1D*>> fitHis
             std::cout << " have made the local samples for this universe" << std::endl;
 
             // for (int thebin = lowBin; thebin <= hiBin; thebin++) {
-            fit::MultiScaleFactors func2(unfitHistsCV, dataHistCV, includeInFit, type, lowBin, hiBin);
+            // fit::MultiScaleFactors func2(unfitHistsCV, dataHistCV, includeInFit, type, lowBin, hiBin);
+            fit::MultiScaleFactors func2(unfitHistsCV, dataHistCV, includeInFit, type, lowBinMap, hiBinMap);
 
             // set parameters with lower limit of 0
             int nextPar = 0;
             for (unsigned int i = 0; i < func2.NDim(); ++i) {
+                double frac = unfitHistsFrac[i] / mctot_int;
+
                 std::string name = categories[i];
                 // if (name == "other" || name == "multipion") {
                 if (std::find(fixed_categories.begin(), fixed_categories.end(), name) != fixed_categories.end()) {
                     std::cout << " fixing parameter " << i << " " << name << std::endl;
                     mini2->SetFixedVariable(i, name, 1.0);
+                    // mini2->SetFixedVariable(i, name, frac);
                     nextPar++;
                     continue;
                 }
@@ -470,12 +519,14 @@ int DoTheFit(std::map<const std::string, std::vector<PlotUtils::MnvH1D*>> fitHis
                 // }
                 std::cout << " set lower limit "<< lower_limit << " for parameter " << i << " " << name << std::endl;
                 // mini2->SetLowerLimitedVariable(i, name, 1.0, 0.1, lower_limit);
-                double frac = unfitHistsFrac[i]/mctot_int;
+                // double frac = unfitHistsFrac[i]/mctot_int;
 
                 // mini2->SetVariable(i, name, 1.0, 0.1);
+                // mini2->SetVariableInitialRange(i, 0.0, 1.0/frac);
                 // mini2->SetVariable(i, name, frac, 0.1);
                 // mini2->SetVariableLimits(i, 0.0, 2.0);
                 mini2->SetLowerLimitedVariable(i, name, 1.0, 0.1, 0.0);
+                // mini2->SetLimitedVariable(i, name, 1.0, 0.01, 0.0, 1.0/frac);
                 // std::cout << " set upper limit " << upper_limit << " for parameter " << i << " " << name << std::endl;
 
                 nextPar++;
