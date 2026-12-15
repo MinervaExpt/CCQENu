@@ -130,10 +130,6 @@
     "stagetunecombo": {
         "reconstructed": [
             {
-                "data": "tuned",
-                "mc": "untuned"
-            },
-            {
                 "data": "untuned",
                 "mc": "tuned"
             },

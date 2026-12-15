@@ -42,6 +42,7 @@
         "qelike_proton"
     ],
     "backgroundcats": [
+        "qelikenot",
         "chargedpion",
         "neutralpion",
         "other",
@@ -80,17 +81,29 @@
         "other_np": "Other"
     },
     "catscolors": {
-        "data": 1,
-        "qelike": 117,
-        "qelikenot": 119,
-        "qelike_proton": 128,
-        "qelike_neutron": 129,
-        "chargedpion": 118,
-        "neutralpion": 123,
-        "multipion": 121,
-        "other": 125,
-        "other_np": 125,
-        "mctot": 111
+        "data": "kBlack",
+        "qelike": "kP10Blue",
+        "qelikenot": "kP10Red",
+        "qelike_proton": "kP10Blue_bright",
+        "qelike_neutron": "kP10Blue_dark",
+        "chargedpion": "kP10Yellow",
+        "neutralpion": "kP10Orange",
+        "multipion": "kP10Violet",
+        "other": "kP10Ash",
+        "other_np": "kP10Ash",
+        "mctot": "kP8Red"
+        // "data": 1,
+        // "qelike": 117,
+        // "qelikenot": 119,
+        // "qelike_proton": 128,
+        // "qelike_neutron": 129,
+        // "chargedpion": 118,
+        // "neutralpion": 123,
+        // "multipion": 121,
+        // "other": 125,
+        // "other_np": 125,
+        // "mctot": 111
+
     },
     "typesnames": {
         "1": "QE",
@@ -100,18 +113,23 @@
         "8": "2p2h"
     },
     "typescolors": {
-        "1": 109,
-        "2": 110,
-        "3": 112,
-        "4": 113,
-        "8": 130
+        "1": "kP8Blue",
+        "2": "kP8Orange",
+        "3": "kP8Pink",
+        "4": "kP8Green",
+        "8": "kP8Azure_bright"
     },
     "typesorder": [
-        "1",
-        "8",
-        "2",
-        "3",
-        "4"
+        1,
+        8,
+        2,
+        3,
+        4
+        // "1",
+        // "8",
+        // "2",
+        // "3",
+        // "4"
     ],
     "samplenames": {
         "QElike": "Signal Sample",
@@ -149,16 +167,27 @@
         "10": "other"
     },
     "particlecolors": {
-        "neutron": 117,
-        "proton": 118,
-        "pizero": 124,
-        "piplus": 123, //117,
-        "piminus": 123, //117,
-        "pipm": 123, //117,
-        "gamma": 121,
-        "electron": 126,
-        "muon": 119,
-        "notop": 122,
-        "other": 120
+        // "neutron": 117,
+        // "proton": 118,
+        // "pizero": 124,
+        // "piplus": 123, //117,
+        // "piminus": 123, //117,
+        // "pipm": 123, //117,
+        // "gamma": 121,
+        // "electron": 126,
+        // "muon": 119,
+        // "notop": 122,
+        // "other": 120
+        "neutron": "kP10Blue",
+        "proton": "kP10Yellow",
+        "pizero": "kP10Green",
+        "piplus": "kP10Orange", //117,
+        "piminus": "kP10Orange", //117,
+        "pipm": "kP10Orange", //117,
+        "gamma": "kP10Violet",
+        "electron": "kP10Cyan",
+        "muon": "kP10Red",
+        "notop": "kP10Brown",
+        "other": "kP10Gray"
     }
 }

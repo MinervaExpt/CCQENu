@@ -38,14 +38,14 @@
     "mccatconfigFile": "${CCQEMAT}/../plotting/config/mccat_plotconfig.json",
     "stageconfigFile": "${CCQEMAT}/../plotting/config/stage_plotconfig.json",
     "variableconfigFile": "${CCQEMAT}/../plotting/config/variable_plotconfig.json",
-    "modelcompconfigFile": "${CCQEMAT}/../plotting/config/modelcomp_plotconfig.json",
+    "modelinfoconfigFile": "${CCQEMAT}/../plotting/config/modelinfo_plotconfig.json",
     "plotstyleconfigFile": "${CCQEMAT}/../plotting/config/plotstyle_plotconfig.json",
     "particlecatconfigFile": "${CCQEMAT}/../plotting/config/particlecat_plotconfig.json",
     "errorsummconfigFile": "${CCQEMAT}/../plotting/config/errorsumm_plotconfig.json",
     "basemodel": "MnvTunev2.0.1",
     "modelcomptodo": [],
     "datacomptodo": [],
-    "varstodo": [],
+    "varstodo": ["EAvail_ptmu"],
     "catgroupstodo": [
         "normal",
         "multipi"
@@ -75,8 +75,9 @@
         // "unfolded",
         // "unfoldediter",
         // "effcorr",
-        // "sigma",
+        // "sigma"//,
         // "migration"
     ],
-    "ratioref": "mctot"
+    "ratioref": "mctot",
+    "prelimstring": "MINER#it{^{}#nu}A Work In Progress"
 }

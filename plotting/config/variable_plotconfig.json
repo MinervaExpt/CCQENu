@@ -5,7 +5,7 @@
     "vars": {
         "EAvail": {
             "shortname": "EAvail",
-            "shorttitle": "E_{Avail}^",
+            "shorttitle": "E_{Avail}^{}",
             "longtitle": "Available Energy",
             "units": "GeV",
             "logx": false,
@@ -13,7 +13,7 @@
         },
         "ptmu": {
             "shortname": "ptmu",
-            "shorttitle": "p_{T}^",
+            "shorttitle": "p^{}_{T}",
             "longtitle": "Muon Transverse Momentum",
             "units": "GeV/#it{c}",
             "logx": false,
@@ -21,7 +21,7 @@
         },
         "pzmu": {
             "shortname": "pzmu",
-            "shorttitle": "p_{||}^",
+            "shorttitle": "p^{}_{||}",
             "longtitle": "Muon Parallel Momentum",
             "units": "GeV/#it{c}",
             "logx": false,
