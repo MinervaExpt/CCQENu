@@ -523,14 +523,18 @@ class JobSubmitter:
             answer = subprocess.run(cmd)
         except:
             print("could not submit")
-        print("answer was", answer)
-        sf.write("\n")
-        sf.write("failed")
-        sf.close()
-
-        if answer == "failed":
+        # print("answer was", answer)
+        # sf.write("\n")
+        # sf.write("failed")
+        # sf.close()
+        if answer.returncode != 0:
+            sf.write("\n")
+            sf.write("failed")
+            sf.close()
+            # if answer == "failed":
             return False
         else:
+            sf.close()
             return True
 
     def cleanupArea(self, opts):
