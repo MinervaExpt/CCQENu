@@ -556,7 +556,7 @@ class JobSubmitter:
             # )
             print("Making tar", " ".join(cmd))
             subprocess.run(cmd)
-            cmd2 = ["cp", tarpath, " %s/" % (self.tardir)]
+            cmd2 = ["cp", tarpath, " %s" % (self.tardir)]
             # cmd2 = "cp %s %s/" % (tarpath, self.tardir)
             print("Copying tar", " ".join(cmd2))
 
