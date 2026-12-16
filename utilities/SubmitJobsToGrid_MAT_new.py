@@ -295,7 +295,7 @@ class JobSubmitter:
                 # If it does, copy it and and change its name to the current one
                 shutil.copy(
                     os.path.join(opts.tardir, opts.oldtarfile),
-                    os.path.join(opts.tardir, self.tarfile_name),
+                    os.path.join(opts.tardir, tmp_tarfile_name),
                 )
                 self.tarfile_ismade = True
             if "tarfile_name" in self:
