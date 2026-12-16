@@ -11,20 +11,20 @@
 # This is shared across all of these jobs
 # export baseOUTDIR=${SCRATCH}/eventloopout/thesis/blobstudies/December2026
 export baseOUTDIR=${SCRATCH}/test/December2026
-export lifetime=24h
-export memory=4000
-export setupscript=CCQENu/utilities/setup_batch_mat9_p8.sh
-# export playlist=fullsample
-export playlist=minervame5A
+export mylifetime=24h
+export mymemory=4000
+export mysetupscript=CCQENu/utilities/setup_batch_mat9_p8.sh
+# export myplaylist=fullsample
+export myplaylist=minervame5A
 # ======= First do all blobs
 # QElike
-export configfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobsHD_all
+export myconfigfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobsHD_all
 
 export MYWARP=none
 export MYSAMPLE=QElike
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
-export tag=${basetag}_blobstudy_plots2d_nocuts_allblobs_new
+export mytag=${basetag}_blobstudy_plots2d_nocuts_allblobs_new
 export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/allblobs/plots2d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
@@ -54,7 +54,7 @@ export MYWARP=none
 export MYSAMPLE=QElike1track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
-export tag=${basetag}_blobstudy_plots2d_nocuts_allblobs_new
+export mytag=${basetag}_blobstudy_plots2d_nocuts_allblobs_new
 export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/allblobs/plots2d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
@@ -84,7 +84,7 @@ export MYWARP=none
 export MYSAMPLE=QElike2track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
-export tag=${basetag}_blobstudy_plots2d_nocuts_allblobs_new
+export mytag=${basetag}_blobstudy_plots2d_nocuts_allblobs_new
 export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/allblobs/plots2d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
@@ -112,13 +112,13 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
 # ======= Next do 2d
 # QElike
 
-export configfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobsHD_2d
+export myconfigfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobsHD_2d
 
 export MYWARP=none
 export MYSAMPLE=QElike
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
-export tag=${basetag}_blobstudy_plots2d_nocuts_2dblobs_new
+export mytag=${basetag}_blobstudy_plots2d_nocuts_2dblobs_new
 export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/2dblobs/plots2d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
@@ -148,7 +148,7 @@ export MYWARP=none
 export MYSAMPLE=QElike1track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
-export tag=${basetag}_blobstudy_plots2d_nocuts_2dblobs_new
+export mytag=${basetag}_blobstudy_plots2d_nocuts_2dblobs_new
 export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/2dblobs/plots2d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
@@ -178,7 +178,7 @@ export MYWARP=none
 export MYSAMPLE=QElike2track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
-export tag=${basetag}_blobstudy_plots2d_nocuts_2dblobs_new
+export mytag=${basetag}_blobstudy_plots2d_nocuts_2dblobs_new
 export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/2dblobs/plots2d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
@@ -207,13 +207,13 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
 # ======= Next do 3d
 # QElike
 
-export configfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobsHD_3d
+export myconfigfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobsHD_3d
 
 export MYWARP=none
 export MYSAMPLE=QElike
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
-export tag=${basetag}_blobstudy_plots2d_nocuts_3dblobs_new
+export mytag=${basetag}_blobstudy_plots2d_nocuts_3dblobs_new
 export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/3dblobs/plots2d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
@@ -243,7 +243,7 @@ export MYWARP=none
 export MYSAMPLE=QElike1track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
-export tag=${basetag}_blobstudy_plots2d_nocuts_3dblobs_new
+export mytag=${basetag}_blobstudy_plots2d_nocuts_3dblobs_new
 export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/3dblobs/plots2d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
@@ -273,7 +273,7 @@ export MYWARP=none
 export MYSAMPLE=QElike2track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
-export tag=${basetag}_blobstudy_plots2d_nocuts_3dblobs_new
+export mytag=${basetag}_blobstudy_plots2d_nocuts_3dblobs_new
 export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/3dblobs/plots2d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
