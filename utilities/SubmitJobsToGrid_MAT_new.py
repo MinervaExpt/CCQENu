@@ -504,9 +504,9 @@ class JobSubmitter:
         #     return
         sf = open(wrapper_name.replace(".sh", ".log"), "w")
         jg = open(wrapper_name.replace(".sh", ".job"), "w")
-        jg.write(cmd)
+        jg.write(" ".join(cmd))
         jg.close()
-        sf.write(cmd)
+        sf.write(" ".join(cmd))
         # os.system(cmd)
         answer = "failed"
         try:
