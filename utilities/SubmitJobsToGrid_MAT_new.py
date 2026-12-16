@@ -511,7 +511,7 @@ class JobSubmitter:
         answer = "failed"
         try:
             # answer = subprocess.popen(cmd).read()
-            answer = subprocess.run(cmd)
+            answer = subprocess.run(cmd).read()
         except:
             print("could not submit")
         print("answer was", answer)
