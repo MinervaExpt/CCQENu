@@ -293,7 +293,7 @@ void LoopAndFillEventSelection(std::string tag,
                             csvFile << ";" << universe->GetInt("mc_run");
                             csvFile << ";" << universe->GetInt("mc_subrun");
                             csvFile << ";" << universe->GetInt("mc_nthEvtInFile") + 1;
-                            csvFile << ";" << universe->GetVecElem("slice_numbers", 0) << std::endl;;
+                            csvFile << ";" << universe->GetVecElem("slice_numbers", 0) << std::endl;
                             // csvFile << ";" << universe->StringTrueArachneLink() << std::endl;
                         }
                         // Done Sending MC Reco value to CSV

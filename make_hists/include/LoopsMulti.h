@@ -20,6 +20,46 @@ enum EDataMCTruth { kData,
                     kTruth,
                     kNDataMCTruthTypes };
 
+void status_bar(int i, int nentries, double& bar_progress, double& perc_progress) {
+    double bar_length = 40.;  // how long you want your bar
+    double perc_step = 0.1;
+    if (i == 0) {  // Used to be first event, but weighters end up cutting it off
+        std::cout << std::endl;
+        std::cout << "   |";
+        for (int j = 0; j < bar_length; j++) std::cout << "_";
+        std::cout << "|   [__";
+        std::cout << setprecision(-(int)log10(perc_step)) << std::fixed << perc_progress;
+        std::cout << "%]";
+    }
+    if ((((double)(i + 1) * bar_length) / nentries) >= bar_progress + 1) {
+        bar_progress += 1;
+    }
+    if (((double)(i + 1) * 100.) / nentries >= perc_progress + perc_step) {
+        perc_progress += perc_step;
+        std::cout << '\r' << std::flush << "   |";
+
+        for (int j = 0; j < bar_progress; j++) std::cout << "\e[0;31;47m \e[0m";
+        for (int j = bar_length; j > bar_progress; j--) std::cout << "_";
+
+        std::cout << "|   [";
+        if (perc_progress <= 10. - perc_step) std::cout << "_";
+        if (perc_progress <= 100. - perc_step) std::cout << "_";
+        std::cout << setprecision(-(int)log10(perc_step)) << std::fixed << perc_progress;
+        std::cout << "%]";
+        std::cout << "   ( ";
+        for (int j = ((int)log10(nentries) - (int)log10(i + 1)); j > 0; j--) {
+            std::cout << "_";
+        }
+        std::cout << i + 1 << " / " << nentries << " ) ";
+    }
+    if (i + 1 == nentries) {
+        std::cout << '\r' << std::flush << "   |";
+        for (int j = 0; j < bar_length; j++) std::cout << "\e[0;31;47m \e[0m";
+        std::cout << "|   [100.0%]";
+        std::cout << i + 1 << " / " << nentries << " )";
+    }
+}
+
 // #define CLOSUREDETAIL
 
 //==============================================================================
@@ -27,15 +67,23 @@ enum EDataMCTruth { kData,
 //==============================================================================
 #ifndef __CINT__  // for PlotUtils::cuts_t<>
 void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
-                               const PlotUtils::MacroUtil& util,
-                               std::map<std::string, std::vector<CVUniverse*> > error_bands,
-                               std::vector<CCQENu::VariableFromConfig*>& variables,
-                               std::vector<CCQENu::Variable2DFromConfig*>& variables2D,
-                               EDataMCTruth data_mc_truth,
-                               std::map<std::string, PlotUtils::Cutter<CVUniverse> *> selections,
-                               PlotUtils::Model<CVUniverse, PlotUtils::detail::empty>& model,
-                               PlotUtils::weight_MCreScale mcRescale,
-                               bool closure = false, bool mc_reco_to_csv = false) {
+                                    const PlotUtils::MacroUtil& util,
+                                    std::map<std::string, std::vector<CVUniverse*> > error_bands,
+                                    std::vector<CCQENu::VariableFromConfig*>& variables,
+                                    std::vector<CCQENu::Variable2DFromConfig*>& variables2D,
+                                    std::vector<CCQENu::VariableHyperDFromConfig*>& variablesHD,
+                                    EDataMCTruth data_mc_truth,
+                                    std::map<std::string, PlotUtils::Cutter<CVUniverse>*> selections,
+                                    PlotUtils::Model<CVUniverse, PlotUtils::detail::empty>& model,
+                                    PlotUtils::weight_MCreScale mcRescale,
+                                    bool closure = false,
+                                    bool mc_reco_to_csv = false,
+                                    bool dostatusbar = false,
+                                    bool doextended2p2h = false) {
+    if (doextended2p2h && data_mc_truth == kData) {
+        std::cout << "WARNING: trying to run data for extended2p2h, I won't fill anything" << std::endl;
+        return;
+    }
     // Prepare loop
     MinervaUniverse::SetTruth(false);
     int nentries = -1;
@@ -45,24 +93,19 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
     TTree * mc_tree;
     TTree * data_tree;
 
-                               
-    // future code to dump the outputs. 
+    // future code to dump the outputs.
     // if (data_mc_truth == kData) {
     //     myFile = TFile::Open("data.root", "RECREATE");
     //     data_tree = new TTree("digest", "data tree");
-    //     fund->MakeTree(data_tree,1,0); 
-    // } 
+    //     fund->MakeTree(data_tree,1,0);
+    // }
     // else {
     //     if (data_mc_truth == kMC) {
     //         myFile = TFile::Open("mc.root", "RECREATE");
     //         mc_tree = new TTree("digest", "mc tree");
-    //     fund->MakeTree(data_tree,0,0); 
+    //     fund->MakeTree(data_tree,0,0);
     //     }
     // }
-
-    
-
-
 
     // get ready for weights by finding cv universe pointer
 
@@ -73,7 +116,7 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
     PlotUtils::detail::empty event;
 
     std::ofstream csvFile;
-    if (variables.size() < 1) {
+    if (variables.size() < 1 && variables2D.size() < 1 && variablesHD.size() < 1) {
         std::cout << " no variables to fill " << std::endl;
         return;  // don't bother if there are no variables.
     }
@@ -87,78 +130,60 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
         MinervaUniverse::SetTruth(true);
     }
 
-        std::cout << " starting loop " << data_mc_truth << " " << nentries << std::endl;
+    std::cout << " starting loop " << data_mc_truth << " " << nentries << std::endl;
 
-    // If sending MC Reco values to CSV create file and add columns names
-    // if (data_mc_truth == kMC && mc_reco_to_csv) {
-    //     std::string csvFileName = "mc_reco_entries_" + sample + "_" + cat + ".csv";
-    //     csvFile.open(csvFileName);
-    //     csvFile << "Entry";
-    //     for (auto v : variables) {
-    //         if (v->hasMC[tag]) {
-    //             csvFile << ";" << v->GetName();
-    //         }
-    //     }
-    //     csvFile << ";Interaction;nFSPart;FSPDGs;FSPartEs;";
-    //     /*
-    //     std::vector<std::string> true_particle_counts = {"nFSChargedPion","nFSNeutralPion",
-    //                                                      "nFSProton","nFSNeutron","nFSNegMuon",
-    //                                                      "nFSGamma"};
-    //     for (auto v:true_particle_counts) { csvFile << ";" << v; }
-    //     */
-    //     csvFile << ";Arachne" << std::endl;
-    // }
+    if (data_mc_truth == kMC && mc_reco_to_csv) {
+        // std::string csvFileName = "mc_reco_entries_" + sample + "_" + cat + ".csv";
+        std::string csvFileName = "mc_reco_entries.csv";
+        csvFile.open(csvFileName);
+        csvFile << "Entry";
+        for (auto v : variables) {
+            for (auto tag : tags) {
+                if (v->hasMC[tag]) {
+                    csvFile << ";" << v->GetName() << ";TrueValue";
+                }
+            }
+        }
+        csvFile << ";Interaction;nFSPart;FSPDGs;FSPartEs";
+        csvFile << ";tag;run;subrun;gate;slice";
+        // csvFile << ";Arachne" << std::endl;
+        csvFile << std::endl;
+    }
+    if (data_mc_truth == kData && mc_reco_to_csv) {
+        // std::string csvFileName = "data_reco_entries_" + sample + "_" + cat + ".csv";
+        std::string csvFileName = "data_reco_entries.csv";
+        csvFile.open(csvFileName);
+        csvFile << "Entry";
+        for (auto v : variables) {
+            for (auto tag : tags) {
+                if (v->hasData[tag]) csvFile << ";" << v->GetName();
+            }
+        }
+        csvFile << ";run;subrun;gate;slice";
+        // csvFile << ";Arachne" << std::endl;
+        csvFile << std::endl;
+    }
 
-    // // status bar stuff
-    // std::cout << std::endl;
-    // std::cout << "  0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%" << std::endl;
-    // std::cout << "   \\___\\___\\___\\___\\___\\___\\___\\___\\___\\___\\ " << std::endl;
-    // std::cout << "   |________________________________________|   [__0.0%]";
-    // double progress = 0;
-
+    // status bar stuff
+    double bar_progress = 0.;   // how many chars has the bar progressed
+    double perc_progress = 0.;  // percentage progression of entries
     // Begin entries loop
     for (int i = 0; i < nentries; i++) {
         if (data_mc_truth != kData) i += prescale - 1;
 
-        // if (i+1 % 1000 == 0) std::cout << (i / 1000) << "k " << std::endl;
-        //  status bar stuff
-        
-        // if (((double)(i + 1) / nentries) * 100 >= progress + 2.5) {
-        //     progress += 2.5;
-        //     std::cout << '\r' << std::flush << "   |";
-        //     // std::cout << std::endl << "   |";
-
-        //     for (int j = 0; j < progress / 2.5; j++) std::cout << "\e[0;31;47m \e[0m";
-        //     for (int j = 40; j > progress / 2.5; j--) std::cout << "_";
-
-        //     std::cout << "|   [";
-        //     if (progress < 10) std::cout << "_";
-        //     if (progress < 100) std::cout << "_";
-        //     std::cout << progress;
-        //     if (((int)(0.5 + progress / 2.5)) % 2 == 0) std::cout << ".0";
-        //     std::cout << "%]";
-        //     std::cout << "   ( ";
-        //     for (int j = ((int)log10(nentries) - (int)log10(i + 1)); j > 0; j--) {
-        //         std::cout << "_";
-        //     }
-        //     std::cout << i + 1 << " / " << nentries << " )";
-
-        //     if (progress == 100) std::cout << std::endl
-        //                                    << std::endl;
-        // }
-
         cvUniv->SetEntry(i);
-        //HMS fund.Dump(cvUniv,data_mc_truth==kData,data_mc_truth==kTruth);
         
         if (data_mc_truth != kData) model.SetEntry(*cvUniv, event);
 
         if (data_mc_truth == kMC || data_mc_truth == kData){
             if (!cvUniv->FastFilter()) continue;
         }
-        const double cvWeight = (data_mc_truth == kData || closure) ? 1. : model.GetWeight(*cvUniv, event);  // detail may be used for more complex things
+        // const double cvWeight = (data_mc_truth == kData || closure) ? 1. : model.GetWeight(*cvUniv, event);  // detail may be used for more complex things
         // TODO: Is this scaled cvWeight necessary?
         // const double cvWeightScaled = (data_mc_truth kData) ? 1. : cvWeight*mcRescale.GetScale(q2qe, "cv");
-        for (auto tag:tags){
+        if (dostatusbar) status_bar(i, nentries, bar_progress, perc_progress);
+
+        for (auto tag : tags) {
             unsigned int loc = tag.find("___") + 3;
             std::string cat(tag, loc, string::npos);
             std::string sample(tag, 0, loc - 3);
@@ -191,18 +216,21 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
                     if (data_mc_truth == kMC) {
     #ifdef CLOSUREDETAIL
                         if (closure && universe->ShortName() == "cv" && selection->isMCSelected(*universe, event, weight).all()) {
+                            if (doextended2p2h && universe->GetMCIntType() != 8) continue;
                             std::cout << universe->GetRun() << " " << universe->GetSubRun() << " " << universe->GetGate() << " " << universe->GetPmuGeV() << " " << weight << " " << selection->isDataSelected(*universe, event).all() << " " << selection->isMCSelected(*universe, event, weight).all() << " " << tag << selection->isSignal(*universe) << " " << universe->ShortName() << std::endl;
                             universe->Print();
                         }
     #endif
                         if (selection->isMCSelected(*universe, event, weight).all() && selection->isSignal(*universe)) {
+                            if (doextended2p2h && universe->GetMCIntType() != 8) continue;
+                            universe->SetNeutEvent(true);
                             // double weight = data_mc_truth == kData ? 1. : universe->GetWeight();
                             const double q2qe = universe->GetQ2QEGeV();
                             double scale = 1.0;
                             if (!closure) scale = mcRescale.GetScale(cat, q2qe, uni_name, iuniv);  // Only calculate the per-universe weight for events that will actually use it.
 
-                            FillMC(tag, universe, weight, variables, variables2D, scale);
-                            FillResponse(tag, universe, weight, variables, variables2D, scale);
+                            FillMC(tag, universe, weight, variables, variables2D, variablesHD, scale);
+                            FillResponse(tag, universe, weight, variables, variables2D, variablesHD, scale);
                             FillResolution(tag, universe, weight, variables, variables2D, scale);
                             if (universe->ShortName() == "cv") {
                                 FillType(tag, universe, weight, variables, variables2D, scale);  // only use cv and variables for now
@@ -213,7 +241,22 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
                                 csvFile << i;
                                 for (auto v : variables) {
                                     if (v->hasMC[tag]) {
-                                        csvFile << ";" << v->GetRecoValue(*universe, 0);
+                                        if (!v->m_do_argvalue) {
+                                            csvFile << ";" << v->GetRecoValue(*universe) << ";" << v->GetTrueValue(*universe);
+                                            continue;
+                                        }
+                                        std::vector<double> fill_vals = v->GetArgRecoValue(*universe, v->GetRecoIndex(*universe));
+                                        csvFile << ";{";
+                                        for (int i = 0; i < fill_vals.size(); i++) {
+                                            // if (i == 0) csvFile << ";{";
+                                            csvFile << fill_vals[i];
+                                            if (i == fill_vals.size() - 1) {
+                                                // csvFile << "}";
+                                                break;
+                                            }
+                                            csvFile << ",";
+                                        }
+                                        csvFile << "}";
                                     }
                                 }
 
@@ -230,34 +273,32 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
                                 csvFile << ";" << universe->GetTrueNumberOfFSParticles();
 
                                 std::vector<int> FSPartPDG = universe->GetVecInt("mc_FSPartPDG");
-                                std::vector<double> mc_FSPartE = universe->GetVecDouble("mc_FSPartPDG");
+                                std::vector<double> mc_FSPartE = universe->GetVecDouble("mc_FSPartE");
                                 csvFile << ";{";
                                 for (int i = 0; i < nFSParts - 1; i++) csvFile << FSPartPDG[i] << ",";
                                 csvFile << FSPartPDG[nFSParts - 1] << "};{";
                                 for (int i = 0; i < nFSParts - 1; i++) csvFile << mc_FSPartE[i] << ",";
                                 csvFile << mc_FSPartE[nFSParts - 1] << "}";
-
-                                /*
-                                std::map<int,int> true_counts_per_pdg = universe->GetTrueFSCountsPerPDG();
-                                csvFile << ";" << true_counts_per_pdg[211] + true_counts_per_pdg[-211]; // nFSChargedPion
-                                csvFile << ";" << true_counts_per_pdg[111]; // nFSNeutralPion
-                                                            csvFile << ";" << true_counts_per_pdg[2212]; // nFSProton
-                                                            csvFile << ";" << true_counts_per_pdg[2112]; // nFSNeutron
-                                                            csvFile << ";" << true_counts_per_pdg[13]; // nFSNegMuon
-                                                            csvFile << ";" << true_counts_per_pdg[22]; // nFSGamma
-                                                            */
-
-                                csvFile << ";" << universe->StringTrueArachneLink() << std::endl;
+                                csvFile << ";" << tag;
+                                csvFile << ";" << universe->GetInt("mc_run");
+                                csvFile << ";" << universe->GetInt("mc_subrun");
+                                csvFile << ";" << universe->GetInt("mc_nthEvtInFile") + 1;
+                                csvFile << ";" << universe->GetVecElem("slice_numbers", 0) << std::endl;
+                                // csvFile << ";" << universe->StringTrueArachneLink() << std::endl;
                             }
                             // Done Sending MC Reco value to CSV
                         }
                     } else if (data_mc_truth == kTruth) {
+                        if (doextended2p2h && universe->GetMCIntType() != 8) continue;
                         if (selection->isEfficiencyDenom(*universe, weight)) {
                             const double q2qe = universe->GetTrueQ2QEGeV();
                             double scale = 1.0;
                             if (!closure) scale = mcRescale.GetScale(cat, q2qe, uni_name, iuniv);  // Only calculate the per-universe weight for events that will actually use it.
                             if (closure) scale = 1.0;
-                            FillSignalTruth(tag, universe, weight, variables, variables2D, scale);
+                            FillSignalTruth(tag, universe, weight, variables, variables2D, variablesHD, scale);
+                            if (universe->ShortName() == "cv") {
+                                FillTrueType(tag, universe, weight, variables, variables2D, scale);  // only use cv and variables for now
+                            }
                         }
                     } else {  // kData
     #ifdef CLOSUREDETAIL
@@ -267,21 +308,44 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
                         }
     #endif
                         if (selection->isDataSelected(*universe, event).all()) {
-                            FillData(tag, universe, variables, variables2D);
-                        }
-                    }
-
+                            universe->SetNeutEvent(false);
+                            FillData(tag, universe, variables, variables2D, variablesHD);
+                            if (mc_reco_to_csv && universe->ShortName() == "cv") {
+                                csvFile << i;
+                                for (auto v : variables) {
+                                    if (v->hasData[tag]) {
+                                        if (!v->m_do_argvalue) {
+                                            csvFile << ";" << v->GetRecoValue(*universe);
+                                            // csvFile << v->GetRecoValue(*universe);
+                                            continue;
+                                        }
+                                        std::vector<double> fill_vals = v->GetArgRecoValue(*universe, v->GetRecoIndex(*universe));
+                                        csvFile << ";{";
+                                        for (int i = 0; i < fill_vals.size(); i++) {
+                                            // if (i == 0) csvFile << ";{";
+                                            csvFile << fill_vals[i];
+                                            if (i == fill_vals.size() - 1) {
+                                                // csvFile << "}";
+                                                break;
+                                            }
+                                            csvFile << ",";
+                                        }
+                                        csvFile << "}";
+                                    }
+                                }
+                                csvFile << ";" << universe->GetInt("ev_run");
+                                csvFile << ";" << universe->GetInt("ev_subrun");
+                                csvFile << ";" << universe->GetInt("ev_gate");
+                                csvFile << ";" << universe->GetVecElem("slice_numbers", 0) << std::endl;
+                                // csvFile << ";" << universe->StringTrueArachneLink() << std::endl;
+                            } // end if csv
+                        } // end if data selected
+                    } // end if data
+                    universe->ResetNeutEvent();
                 }  // End universes
             }      // End error bands
-        } // end of tags loop
+        }  // end of tags loop
     }          // End entries loop
-    // if (data_mc_truth == kMC && mc_reco_to_csv) {
-    //     csvFile.close();
-    //     std::string csvFileName = "mc_reco_entries_" + sample + "_" + cat + ".csv";
-    //     std::cout << std::endl;
-    //     std::cout << "MC Reco events for " << sample << " category " << cat << " saved to " << csvFileName;
-    //     std::cout << std::endl;
-    // }
 }
 
 #endif  //__CINT__

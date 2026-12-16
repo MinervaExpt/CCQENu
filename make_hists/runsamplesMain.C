@@ -598,18 +598,34 @@ int main(const int argc, const char *argv[]) {
     //===========================================================================
     // Entry loop and fill
     //===========================================================================
+    std::cout << "Loop and Fill Data " << "\n";
+    if (!doextended2p2h) {
+        LoopAndFillEventSelectionMulti(datatags,
+                                       util,
+                                       data_error_bands,
+                                       variables1D,
+                                       variables2D,
+                                       variablesHD,
+                                       kData,
+                                       selectionCriteria,
+                                       model,
+                                       mcRescale,
+                                       closure,
+                                       mc_reco_to_csv,
+                                       dostatusbar,
+                                       doextended2p2h);
 
-    for (auto tag : datatags) {
-        if (doextended2p2h) break;
-        std::cout << "Loop and Fill Data for " << tag << "\n";
-        LoopAndFillEventSelection(tag, util, data_error_bands,
-                                  variables1D, variables2D, variablesHD,
-                                  kData, *selectionCriteria[tag], model,
-                                  mcRescale, warper,
-                                  closure, mc_reco_to_csv, dostatusbar);
-        std::cout << "\nCut summary for Data:" << tag << "\n"
-                  << *selectionCriteria[tag] << "\n";
-        selectionCriteria[tag]->resetStats();
+        for (auto tag : datatags) {
+            // std::cout << "Loop and Fill Data for " << tag << "\n";
+            // LoopAndFillEventSelection(tag, util, data_error_bands,
+            //                           variables1D, variables2D, variablesHD,
+            //                           kData, *selectionCriteria[tag], model,
+            //                           mcRescale, warper,
+            //                           closure, mc_reco_to_csv, dostatusbar);
+            std::cout << "\nCut summary for Data:" << tag << "\n"
+                    << *selectionCriteria[tag] << "\n";
+            selectionCriteria[tag]->resetStats();
+        }
     }
 
     for (auto tag : selected_reco_tags) {
@@ -617,24 +633,60 @@ int main(const int argc, const char *argv[]) {
         std::string cat(tag, loc, string::npos);
         std::string sample(tag, 0, loc - 3);
         mcRescale.SetCat(cat);
-        std::cout << "Loop and Fill MC Reco  for " << tag << "\n";
-        LoopAndFillEventSelection(tag, util, mc_error_bands,
-                                  variables1D, variables2D, variablesHD,
-                                  kMC, *selectionCriteria[tag], model,
-                                  mcRescale, warper,
-                                  closure, mc_reco_to_csv, dostatusbar, doextended2p2h);
+    }
+    std::cout << "Loop and Fill MC Reco " << "\n";
+    LoopAndFillEventSelectionMulti(selected_reco_tags,
+                                   util,
+                                   mc_error_bands,
+                                   variables1D,
+                                   variables2D,
+                                   variablesHD,
+                                   kMC,
+                                   selectionCriteria,
+                                   model,
+                                   mcRescale,
+                                   closure,
+                                   mc_reco_to_csv,
+                                   dostatusbar,
+                                   doextended2p2h);
+
+    for (auto tag : selected_reco_tags) {
+        // unsigned int loc = tag.find("___") + 3;
+        // std::string cat(tag, loc, string::npos);
+        // std::string sample(tag, 0, loc - 3);
+        // mcRescale.SetCat(cat);
+        // std::cout << "Loop and Fill MC Reco  for " << tag << "\n";
+        // LoopAndFillEventSelection(tag, util, mc_error_bands,
+        //                           variables1D, variables2D, variablesHD,
+        //                           kMC, *selectionCriteria[tag], model,
+        //                           mcRescale, warper,
+        //                           closure, mc_reco_to_csv, dostatusbar, doextended2p2h);
         std::cout << "\nCut summary for MC Reco:" << tag << "\n"
                   << *selectionCriteria[tag] << "\n";
         selectionCriteria[tag]->resetStats();
     }
-
+    std::cout << "Loop and Fill MC Reco " << "\n";
+    LoopAndFillEventSelectionMulti(truthtags,
+                                   util,
+                                   truth_error_bands,
+                                   variables1D,
+                                   variables2D,
+                                   variablesHD,
+                                   kMC,
+                                   selectionCriteria,
+                                   model,
+                                   mcRescale,
+                                   closure,
+                                   mc_reco_to_csv,
+                                   dostatusbar,
+                                   doextended2p2h);
     for (auto tag : truthtags) {
-        std::cout << "Loop and Fill MC Truth  for " << tag << "\n";
-        LoopAndFillEventSelection(tag, util, truth_error_bands,
-                                  variables1D, variables2D, variablesHD,
-                                  kTruth, *selectionCriteria[tag], model,
-                                  mcRescale, warper,
-                                  closure, mc_reco_to_csv, dostatusbar, doextended2p2h);
+        // std::cout << "Loop and Fill MC Truth  for " << tag << "\n";
+        // LoopAndFillEventSelection(tag, util, truth_error_bands,
+        //                           variables1D, variables2D, variablesHD,
+        //                           kTruth, *selectionCriteria[tag], model,
+        //                           mcRescale, warper,
+        //                           closure, mc_reco_to_csv, dostatusbar, doextended2p2h);
         std::cout << "\nCut summary for MC Truth:" << tag << "\n";
         // this is a special overload to allow printing truth
         (*selectionCriteria[tag]).summarizeTruthWithStats(std::cout);

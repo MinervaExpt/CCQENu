@@ -84,7 +84,8 @@ namespace CCQENu {
   class VariableHyperDFromConfig;
 }
 
-#include "include/Loops.h"
+// #include "include/Loops.h"
+#include "include/LoopsMulti.h"
 
 // This is just so all the headers aren't filling up space in the real script here
 
