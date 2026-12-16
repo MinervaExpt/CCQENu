@@ -412,25 +412,35 @@ class JobSubmitter:
         """
         # print("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
         print("writing the jobsub command")
-        cmd = ""
-        cmd += "jobsub_submit --group minerva "  # Group of experiment
-        cmd += " --resource-provides=usage_model=DEDICATED,OPPORTUNISTIC "  # remove OFFSITE
+        cmd = []
+        # cmd = ""
+        # Group of experiment
+        cmd.append("jobsub_submit")
+        cmd.append("--group minerva")
+        cmd.append("--resource-provides=usage_model=DEDICATED,OPPORTUNISTIC")
         # make a very complicated thing to tell it to use a singularity image
         ostype = platform.platform()
         if "el7" in ostype:
-            cmd += " --singularity-image /cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-el9:latest "
-        cmd += " --auth-methods=token "  # added 2025-05 to use tokens
-        cmd += " -c has_avx2==True"  # added 2025-05 to avoid old hardware
-        cmd += " --role=Analysis "
-        # cmd += " --disk=10GB " # comment out for test
-        cmd += " --expected-lifetime " + opts.lifetime
-        cmd += " --memory " + str(opts.memory) + "MB "
+            cmd.append("--singularity-image")
+            cmd.append("/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-el9:latest")
+        cmd.append("--auth-methods=token")
+        # added 2025-05 to avoid old hardware
+        cmd.append("-c")
+        cmd.append("has_avx2==True")
+        cmd.append("--role=Analysis")
+        # cmd.append(" --disk=10GB " # comment out for test
+        cmd.append("--expected-lifetime")
+        cmd.append(opts.lifetime)
+        cmd.append("--memory")
+        cmd.append(str(opts.memory) + "MB")
         configstring = ""
-        cmd += configstring + " "  # the environments for the tunes to be applied
-        cmd += " --tar_file_name dropbox://" + os.path.join(opts.tardir, self.tarfile_name)
-        cmd += " --use-cvmfs-dropbox "
-        # cmd += "-i /cvmfs/minerva.opensciencegrid.org/minerva/software_releases/v22r1p1"+" "
-        cmd += "file://" + os.environ["PWD"] + "/" + wrapper_name
+        # the environments for the tunes to be applied
+        cmd.append(configstring)
+        cmd.append("--tar_file_name")
+        cmd.append("dropbox://" + os.path.join(opts.tardir, self.tarfile_name))
+        cmd.append("--use-cvmfs-dropbox")
+        # cmd.append("-i /cvmfs/minerva.opensciencegrid.org/minerva/software_releases/v22r1p1"+" "
+        cmd.append("file://" + os.environ["PWD"] + "/" + wrapper_name)
         # print(cmd + "\n")
         # print("done writing the jobsub command")
         # print("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
@@ -450,7 +460,7 @@ class JobSubmitter:
                 )
             print(">>>>>>>>>>>>>>>> try jobsub_submit for playlist %s" % self.playlist_list[i])
             command = commands[i]
-            print(command)
+            print(" ".join(command))
             tries = 1
             good = self.runOneCommand(
                 wrapper_name=self.wrapper_names[i],
