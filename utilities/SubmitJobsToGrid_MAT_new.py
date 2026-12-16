@@ -539,6 +539,7 @@ class JobSubmitter:
             print("rm %s" % localtar)
             if os.path.exists(localtar):
                 os.remove(localtar)
+        print("outputs will be in %s" % self.baseoutdir)
         # TODO clean up other things?
         return
 
@@ -581,7 +582,7 @@ class JobSubmitter:
         if not os.path.exists(opts.outdir) and not opts.debug:
             print("Looks like opts.outdir doesn't exist", opts.outdir, "...Making it now")
             os.makedirs(opts.outdir)
-
+        self.baseoutdir = outdir
         # This is the directory that has the stuff you want to run
         print("basedirpath", opts.basedirpath)
         print("")
