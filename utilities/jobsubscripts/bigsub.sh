@@ -19,6 +19,6 @@ export string="cp \$0 \${OUTDIR}/subscript"
 export filename=big$1
 # echo "${string}"
 # echo $filename
-sed -i '' '/$string/d' $filename
+sed -i '/$string/d' $filename
 echo "\n" >> $filename
 echo $string >> $filename
