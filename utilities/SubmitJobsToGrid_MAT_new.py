@@ -198,7 +198,7 @@ class JobSubmitter:
             # You can add in your own tagging scheme
             tag_name += "default_"
         self.tag_name = tag_name
-
+        self.tarfilenames_list = []
         # print("Is everything fine till here*********")
         # Add the time stamp to tag
 
@@ -437,11 +437,11 @@ class JobSubmitter:
         # # the environments for the tunes to be applied
         # cmd.append(configstring)
         cmd.append("--tar_file_name")
-        cmd.append("dropbox://" + os.path.join(opts.tardir, self.tarfile_name))
+        cmd.append("dropbox://%s" % os.path.join(opts.tardir, self.tarfile_name))
         cmd.append("--use-cvmfs-dropbox")
         # cmd.append("-i /cvmfs/minerva.opensciencegrid.org/minerva/software_releases/v22r1p1"+" "
         # cmd.append("file:/" + os.environ["PWD"] + "/" + wrapper_name)
-        cmd.append(str("file://" + os.path.join(os.getcwd(), wrapper_name)))
+        cmd.append(str("file://%s" % os.path.join(os.getcwd(), wrapper_name)))
         # print(cmd + "\n")
         # print("done writing the jobsub command")
         # print("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
@@ -531,10 +531,12 @@ class JobSubmitter:
         """
         # TODO clean up the tar
         print("cleaning up the local tar")
-        localtar = os.path.join(opts.tmpdir, self.tarfile_name)
-        print("rm %s" % localtar)
-        if os.path.exists(localtar):
-            os.remove(localtar)
+        # localtar = os.path.join(opts.tmpdir, self.tarfile_name)
+        for tmptar in self.tarfilenames_list:
+            localtar = tmptar
+            print("rm %s" % localtar)
+            if os.path.exists(localtar):
+                os.remove(localtar)
         # TODO clean up other things?
         return
 
@@ -565,6 +567,7 @@ class JobSubmitter:
 
             subprocess.run(cmd2)
             self.tarfile_ismade = True
+            self.tarfilenames_list.append(tarpath)
             return self.tarfile_name
 
     def SetupBaseDirs(self, opts):
