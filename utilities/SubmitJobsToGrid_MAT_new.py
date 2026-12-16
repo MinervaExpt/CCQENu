@@ -416,8 +416,9 @@ class JobSubmitter:
         # cmd = ""
         # Group of experiment
         cmd.append("jobsub_submit")
-        cmd.append("--group minerva")
+        cmd.append("--group")
         cmd.append("minerva")
+        # cmd.append("--group=minerva")
         cmd.append("--resource-provides=usage_model=DEDICATED,OPPORTUNISTIC")
         # make a very complicated thing to tell it to use a singularity image
         ostype = platform.platform()
