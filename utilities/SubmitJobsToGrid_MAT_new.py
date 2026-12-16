@@ -193,6 +193,8 @@ class JobSubmitter:
 
     def __init__(self, opts):
         tag_name = str(opts.tag)
+        print(">>>>>>>>>>>>>>>>>>>>>>>> SubmitJobsToGrid_MAT_new.py <<<<<<<<<<<<<<<<<<<<<<<<<<")
+        print("running over sample %s and playlist %s" % (opts.sample, opts.playlist))
         if tag_name == "tag_":
             print("YOU DIDNT SPECIFY ANY ANY TAG...SO I WILL USE MY OWN TAGGING SCHEME")
             # You can add in your own tagging scheme
@@ -477,8 +479,8 @@ class JobSubmitter:
                     cmd=command,
                     opts=opts,
                 )
-                print("sleeping...")
-                time.sleep(1)
+                print("sleeping for 15 seconds...")
+                time.sleep(15)
             if not good:
                 print("Failed after", tries, "attempts. Will not try again")
                 self.bad_playlists.append(self.playlist_list[i])
