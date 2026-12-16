@@ -562,7 +562,7 @@ class JobSubmitter:
 
             subprocess.run(cmd2)
             self.tarfile_ismade = True
-            return "myareatar_%s.tar.gz" % (tag)
+            return self.tarfile_name
 
     def SetupBaseDirs(self, opts):
         """
