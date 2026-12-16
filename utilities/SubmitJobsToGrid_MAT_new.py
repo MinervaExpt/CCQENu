@@ -280,16 +280,14 @@ class JobSubmitter:
             )
             commands.append(jobsubcmd)
             wrapper_names.append(tmp_wrapper_name)
-            print(
-                "================================================================================"
-            )
+        print("================================================================================")
         self.commands = commands
         self.wrapper_names = wrapper_names
 
     def writeTarInfo(self, wrapper, opts):
         print("working on tar")
         # First make the tarname
-        self.tarfile_name = "myareatar_%s.tar.gz" % (self.tmp_tag_name)
+        tmp_tarfile_name = "myareatar_%s.tar.gz" % (self.tmp_tag_name)
         # If you're using an input tar, check if it exists
         self.tardir = opts.tardir
         if opts.sametar == True and opts.oldtarfile != "NA":
@@ -300,6 +298,9 @@ class JobSubmitter:
                     os.path.join(opts.tardir, self.tarfile_name),
                 )
                 self.tarfile_ismade = True
+            if "tarfile_name" in self:
+                tmp_tarfile_name = self.tarfile_name
+        self.tarfile_name = tmp_tarfile_name
         if not opts.debug:
             # First check if the tar is made
             tmp_tarfile_ismade = False
@@ -332,7 +333,6 @@ class JobSubmitter:
             self.writewrap(wrapper, "cd $INPUT_TAR_DIR_LOCAL\n")
             self.writewrap(wrapper, "ls\n")
         print("done with tar")
-        print("")
 
     def writeSetups(self, wrapper, opts):
         """
@@ -361,7 +361,6 @@ class JobSubmitter:
         self.writewrap(wrapper, "source " + setuppath + " \n")
         # writewrap(mywrapper,"setup ifdhc\n")
         self.writewrap(wrapper, 'echo "after setup";pwd\n')
-        # print("done writing the setups to the wrapper")
         return
 
     def writeMacro(self, wrapper, tag, playlist, opts):
@@ -402,7 +401,6 @@ class JobSubmitter:
             self.writewrap(wrapper, 'echo "ifdh returned " $?\n')
             self.writewrap(wrapper, "ifdh cp -D %s %s/\n" % (mylog, opts.outdir))
             self.writewrap(wrapper, 'echo "ifdh returned " $?\n')
-        print("done writing the macro to the wrapper")
 
         return
 
