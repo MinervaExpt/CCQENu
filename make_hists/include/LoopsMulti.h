@@ -221,7 +221,6 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
                             universe->Print();
                         }
     #endif
-                        std::cout << i << " " << tag << std::endl;
                         if (selection->isMCSelected(*universe, event, weight).all() && selection->isSignal(*universe)) {
                             if (doextended2p2h && universe->GetMCIntType() != 8) continue;
                             universe->SetNeutEvent(true);

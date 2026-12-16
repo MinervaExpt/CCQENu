@@ -3451,7 +3451,6 @@ int CVUniverse::GetTrueGammaCount() const {
 }
 
 // Michel+Blobs and MultiPion
-
 int CVUniverse::GetTruthHasMultiPion() const {
     int genie_n_pion = 0;
     int genie_er_n_eta = 0;
@@ -3462,7 +3461,10 @@ int CVUniverse::GetTruthHasMultiPion() const {
         int pdg = mc_FSPartPDG[i];
         if (abs(pdg) == 211 ||
             pdg == 111) genie_n_pion++;
-        if (genie_n_pion > 1) return 1;  // End early if conditions met
+        if (genie_n_pion > 1) {
+            // std::cout << "found multipion" << std::endl;
+            return 1;  // End early if conditions met
+        }
     }
 
     // Look for presence of Eta in mc_er_*... They typically decay into 2+ pions
@@ -3473,9 +3475,12 @@ int CVUniverse::GetTruthHasMultiPion() const {
         int status = erpartstatus[i];
         int id = erpartID[i];
 
-        if (abs(status) == 14 && id == 221) return 1;  // If there is an Eta passes
+        if (abs(status) == 14 && id == 221) {
+            // std::cout << "found eta" << std::endl;
+            return 1;  // If there is an Eta passes
+        }
     }
-
+    // std::cout << "did not find multipion" << std::endl;
     // If no eta and genie_n_pion < 2 then fails
     return 0;
 }

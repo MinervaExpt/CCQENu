@@ -364,17 +364,26 @@ int main(const int argc, const char *argv[]) {
     std::map<std::string, PlotUtils::Cutter<CVUniverse> *> selectionCriteria;
 
     std::vector<std::string> tags;
-    std::string tag;
+    // std::string tag;
+
+    std::vector<std::string> selected_reco_tags;  // bkg only needed for recontructed MC
+    std::vector<std::string> selected_truth_tags;
+    std::vector<std::string> datatags;
+    std::vector<std::string> truthtags;
+    std::vector<std::string> responsetags;
+    std::vector<std::string> types;
+
     for (auto sample : samples) {
         std::string name = sample.GetName();
-        std::string tag = name + "___data";
-        tags.push_back(tag);
+        std::string data_tag = name + "___data";
+        tags.push_back(data_tag);
+        datatags.push_back(data_tag);
         std::cout << " load in cuts for sample " << name << std::endl;
         NuConfig recocuts = cutsConfig.GetValue(sample.GetReco());
         NuConfig phasespace = cutsConfig.GetValue(sample.GetPhaseSpace());
         NuConfig truecuts = cutsConfig.GetValue("data");
         // do data here
-        selectionCriteria[tag] = new PlotUtils::Cutter<CVUniverse>(
+        selectionCriteria[data_tag] = new PlotUtils::Cutter<CVUniverse>(
             config_reco::GetCCQECutsFromConfig<CVUniverse>(recocuts),
             std::move(noSidebands),
             config_truth::GetCCQESignalFromConfig<CVUniverse>(truecuts),
@@ -385,33 +394,43 @@ int main(const int argc, const char *argv[]) {
 
         for (auto category : categories) {
             std::string cname = category.first;
-            // tag = name + "___" + cname;
-            // std::cout << "make a tag " << tag << std::endl;
+            std::vector<std::string> forlist = category.second.GetFor();
+            std::cout << "for ";
+            for (auto f : forlist) {
+                std::cout << " " << f;
+            }
+            std::cout << std::endl;
             bool foundcat = false;
-            for (auto sig : sample.GetSignals()) {
-                if (cname == sig) {
-                    foundcat = true;
-                    break;
-                }
-            }
-            for (auto bkg : sample.GetBackgrounds()) {
-                if (cname == bkg) {
-                    foundcat = true;
-                    break;
-                }
-            }
-            if (!foundcat) {
-                std::cout << " skipping cat "<< cname << "for sample" << name << "because not in signal or backgrounds" << std::endl;
-                continue;
-            }
             if (catstodoset) {
                 for (auto cat : categoriesToDo) {
                     if (cname == cat) {
+                        std::cout << "from categoriesToDo found cat " << cname << std::endl;
                         foundcat = true;
-                        break;
+                        // break;
                     }
                 }
             }
+            else {
+                for (auto sig : sample.GetSignals()) {
+                    if (cname == sig) {
+                        std::cout << "from signals found cat " << cname << std::endl;
+                        foundcat = true;
+                        // break;
+                    }
+                }
+                for (auto bkg : sample.GetBackgrounds()) {
+                    if (cname == bkg) {
+                        std::cout << "from backgrounds found cat " << cname << std::endl;
+                        foundcat = true;
+                        // break;
+                    }
+                }
+            }
+            if (!foundcat) {
+                std::cout << " skipping cat " << cname << " for sample" << name << "because not in signal or backgrounds" << std::endl;
+                continue;
+            }
+            std::string tag;
             if (!dowarp) {
                 tag = sample.GetName() + "___" + cname;
                 std::cout << "make a tag " << tag << std::endl;
@@ -430,62 +449,6 @@ int main(const int argc, const char *argv[]) {
                 std::move(noSidebands),
                 config_truth::GetCCQESignalFromConfig<CVUniverse>(truecuts),
                 config_truth::GetCCQEPhaseSpaceFromConfig<CVUniverse>(phasespace));
-            // // If you're doing the warp, make these tags
-            // if (dowarp) {
-            //     tag = name + "_" + warper.GetTag() + "___" + cname;
-            //     tags.push_back(tag);
-            //     std::cout << "make a warp tag " << tag << std::endl;
-            //     // Don't need to check if category exists or get the true cuts since that's already done
-            //     selectionCriteria[tag] = new PlotUtils::Cutter<CVUniverse>(
-            //         config_reco::GetCCQECutsFromConfig<CVUniverse>(recocuts),
-            //         std::move(noSidebands),
-            //         config_truth::GetCCQESignalFromConfig<CVUniverse>(truecuts),
-            //         config_truth::GetCCQEPhaseSpaceFromConfig<CVUniverse>(phasespace));
-            // }
-        }
-    }
-
-    //===========================================================================
-    // Get variables and initialize their hists
-    //===========================================================================
-
-    std::vector<std::string> selected_reco_tags;  // bkg only needed for recontructed MC
-    std::vector<std::string> selected_truth_tags;
-    std::vector<std::string> datatags;
-    std::vector<std::string> truthtags;
-    std::vector<std::string> responsetags;
-    std::vector<std::string> types;
-
-    // here we decide what histograms to fill
-
-    // TODO: maybe just put into previous loop? Why separate "tags" and the tags for each hist?
-    for (auto sample : samples) {
-        std::map<const std::string, CCQENu::Category> categories = sample.GetCategories();
-        std::string data_tag = sample.GetName() + "___data";
-        datatags.push_back(data_tag);
-        for (auto category : categories) {
-            std::string cname = category.first;
-            std::vector<std::string> forlist = category.second.GetFor();
-            std::cout << "for ";
-            for (auto f : forlist) {
-                std::cout << " " << f;
-            }
-            std::cout << std::endl;
-
-            // std::string tag = sample.GetName() + "___" + cname;
-            // std::cout << "make a tag " << tag << std::endl;
-
-            // std::string warptag;
-            std::string tag;
-            if (dowarp) {
-                // warptag = sample.GetName() + "_" + warper.GetTag() + "___" + cname;
-                // std::cout << "make a warp tag " << warptag << std::endl;
-                tag = sample.GetName() + "_" + warper.GetTag() + "___" + cname;
-                std::cout << "make a warp tag " << tag << std::endl;
-            } else {
-                tag = sample.GetName() + "___" + cname;
-                std::cout << "make a tag " << tag << std::endl;
-            }
 
             if (IsInVector<std::string>("selected_reco", forlist)) {
                 selected_reco_tags.push_back(tag);
@@ -506,9 +469,85 @@ int main(const int argc, const char *argv[]) {
                 responsetags.push_back(tag);
                 // if (dowarp)
                 //     responsetags.push_back(warptag);
-            }
+            }  // // If you're doing the warp, make these tags
+            // if (dowarp) {
+            //     tag = name + "_" + warper.GetTag() + "___" + cname;
+            //     tags.push_back(tag);
+            //     std::cout << "make a warp tag " << tag << std::endl;
+            //     // Don't need to check if category exists or get the true cuts since that's already done
+            //     selectionCriteria[tag] = new PlotUtils::Cutter<CVUniverse>(
+            //         config_reco::GetCCQECutsFromConfig<CVUniverse>(recocuts),
+            //         std::move(noSidebands),
+            //         config_truth::GetCCQESignalFromConfig<CVUniverse>(truecuts),
+            //         config_truth::GetCCQEPhaseSpaceFromConfig<CVUniverse>(phasespace));
+            // }
         }
     }
+
+    //===========================================================================
+    // Get variables and initialize their hists
+    //===========================================================================
+
+    // std::vector<std::string> selected_reco_tags;  // bkg only needed for recontructed MC
+    // std::vector<std::string> selected_truth_tags;
+    // std::vector<std::string> datatags;
+    // std::vector<std::string> truthtags;
+    // std::vector<std::string> responsetags;
+    // std::vector<std::string> types;
+
+    // // here we decide what histograms to fill
+
+    // // TODO: maybe just put into previous loop? Why separate "tags" and the tags for each hist?
+    // for (auto sample : samples) {
+    //     std::map<const std::string, CCQENu::Category> categories = sample.GetCategories();
+    //     std::string data_tag = sample.GetName() + "___data";
+    //     datatags.push_back(data_tag);
+    //     for (auto category : categories) {
+    //         std::string cname = category.first;
+    //         std::vector<std::string> forlist = category.second.GetFor();
+    //         std::cout << "for ";
+    //         for (auto f : forlist) {
+    //             std::cout << " " << f;
+    //         }
+    //         std::cout << std::endl;
+
+    //         // std::string tag = sample.GetName() + "___" + cname;
+    //         // std::cout << "make a tag " << tag << std::endl;
+
+    //         // std::string warptag;
+    //         std::string tag;
+    //         if (dowarp) {
+    //             // warptag = sample.GetName() + "_" + warper.GetTag() + "___" + cname;
+    //             // std::cout << "make a warp tag " << warptag << std::endl;
+    //             tag = sample.GetName() + "_" + warper.GetTag() + "___" + cname;
+    //             std::cout << "make a warp tag " << tag << std::endl;
+    //         } else {
+    //             tag = sample.GetName() + "___" + cname;
+    //             std::cout << "make a tag " << tag << std::endl;
+    //         }
+
+    //         if (IsInVector<std::string>("selected_reco", forlist)) {
+    //             selected_reco_tags.push_back(tag);
+    //             // if (dowarp)
+    //             //     selected_reco_tags.push_back(warptag);
+    //         }
+    //         if (IsInVector<std::string>("selected_truth", forlist)) {
+    //             selected_truth_tags.push_back(tag);
+    //             // if (dowarp)
+    //             //     selected_truth_tags.push_back(warptag);
+    //         }
+    //         if (IsInVector<std::string>("truth", forlist)) {
+    //             truthtags.push_back(tag);
+    //             // if (dowarp)
+    //             //     truthtags.push_back(warptag);
+    //         }
+    //         if (IsInVector<std::string>("response", forlist)) {
+    //             responsetags.push_back(tag);
+    //             // if (dowarp)
+    //             //     responsetags.push_back(warptag);
+    //         }
+    //     }
+    // }
 
     for (auto tag : tags) {
         std::cout << "tag: " << tag << std::endl;
