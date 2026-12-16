@@ -417,34 +417,36 @@ class JobSubmitter:
         # Group of experiment
         cmd.append("jobsub_submit")
         cmd.append("--group minerva")
+        cmd.append("minerva")
         cmd.append("--resource-provides=usage_model=DEDICATED,OPPORTUNISTIC")
         # make a very complicated thing to tell it to use a singularity image
         ostype = platform.platform()
         if "el7" in ostype:
-            # cmd.append("--singularity-image")
-            # cmd.append("/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-el9:latest")
-            cmd.append(
-                "--singularity-image=/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-el9:latest"
-            )
+            cmd.append("--singularity-image")
+            cmd.append("/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-el9:latest")
+            # cmd.append(
+            #     "--singularity-image=/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-el9:latest"
+            # )
         cmd.append("--auth-methods=token")
         # added 2025-05 to avoid old hardware
-        # cmd.append("-c")
-        # cmd.append("has_avx2==True")
-        cmd.append("-c=has_avx2==True")
-        cmd.append("--role=Analysis")
+        cmd.append("-c")
+        cmd.append("has_avx2==True")
+        # cmd.append("-c=has_avx2==True")
+        # cmd.append("--role=Analysis")
         # cmd.append(" --disk=10GB " # comment out for test
-        # cmd.append("--expected-lifetime")
-        # cmd.append(opts.lifetime)
-        cmd.append("--expected-lifetime=%s" % opts.lifetime)
-        cmd.append("--memory=%sMB" % str(opts.memory))
+        cmd.append("--expected-lifetime")
+        cmd.append(opts.lifetime)
+        # cmd.append("--expected-lifetime=%s" % opts.lifetime)
+        cmd.append("--memory")
+        cmd.append("%sMB" % str(opts.memory))
+        # cmd.append("--memory=%sMB" % str(opts.memory))
         # configstring = ""
         # # the environments for the tunes to be applied
         # cmd.append(configstring)
-        # cmd.append("--tar_file_name")
-        # cmd.append("dropbox://%s" % os.path.join(opts.tardir, self.tarfile_name))
-        cmd.append("--tar_file_name=dropbox://%s" % os.path.join(opts.tardir, self.tarfile_name))
+        cmd.append("--tar_file_name")
+        cmd.append("dropbox://%s" % os.path.join(opts.tardir, self.tarfile_name))
+        # cmd.append("--tar_file_name=dropbox://%s" % os.path.join(opts.tardir, self.tarfile_name))
         cmd.append("--use-cvmfs-dropbox")
-        # cmd.append("-i /cvmfs/minerva.opensciencegrid.org/minerva/software_releases/v22r1p1"+" "
         # cmd.append("file:/" + os.environ["PWD"] + "/" + wrapper_name)
         cmd.append(str("file://%s" % os.path.join(os.getcwd(), wrapper_name)))
         # print(cmd + "\n")
