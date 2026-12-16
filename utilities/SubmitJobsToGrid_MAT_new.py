@@ -440,7 +440,7 @@ class JobSubmitter:
         cmd.append("dropbox://" + os.path.join(opts.tardir, self.tarfile_name))
         cmd.append("--use-cvmfs-dropbox")
         # cmd.append("-i /cvmfs/minerva.opensciencegrid.org/minerva/software_releases/v22r1p1"+" "
-        cmd.append("file://" + os.environ["PWD"] + "/" + wrapper_name)
+        cmd.append("file:/" + os.environ["PWD"] + "/" + wrapper_name)
         # print(cmd + "\n")
         # print("done writing the jobsub command")
         # print("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
