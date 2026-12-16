@@ -15,7 +15,7 @@ export mylifetime=24h
 export mymemory=4000
 export mysetupscript=CCQENu/utilities/setup_batch_mat9_p8.sh
 
-export myplaylist=cleanup
+export myplaylist=fullsample
 
 export MYWARP=none
 export MYSAMPLE=QElike
@@ -47,7 +47,7 @@ python3 $WHEREIPUTMYCODE/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py --stage=CC
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
-    --debug
+    # --debug
     # --notimestamp
 
 # # This copies the current script to the outdir, useful to rerun things maybe
