@@ -193,7 +193,6 @@ class JobSubmitter:
 
     def __init__(self, opts):
         tag_name = str(opts.tag)
-        print(">>>>>>>>>>>>>>>>>>>>>>>> SubmitJobsToGrid_MAT_new.py <<<<<<<<<<<<<<<<<<<<<<<<<<")
         print("running over sample %s and playlist %s" % (opts.sample, opts.playlist))
         if tag_name == "tag_":
             print("YOU DIDNT SPECIFY ANY ANY TAG...SO I WILL USE MY OWN TAGGING SCHEME")
@@ -754,6 +753,8 @@ class JobSubmitter:
 
 
 def main():
+    print("\n>>>>>>>>>>>>>>>>>>>>>>>>> SubmitJobsToGrid_MAT_new.py <<<<<<<<<<<<<<<<<<<<<<<<<<")
+
     _user_ = os.getenv("USER")
     usage = "usage: %prog[opts]"
 
@@ -770,7 +771,7 @@ def main():
             print("Couldn't run all requested playlists. The bad playlists were:")
             for playlist in js.bad_playlists:
                 print(playlist)
-    print("done")
+    print("done! :)")
 
 
 if __name__ == "__main__":
