@@ -433,9 +433,9 @@ class JobSubmitter:
         cmd.append(opts.lifetime)
         cmd.append("--memory")
         cmd.append(str(opts.memory) + "MB")
-        configstring = ""
-        # the environments for the tunes to be applied
-        cmd.append(configstring)
+        # configstring = ""
+        # # the environments for the tunes to be applied
+        # cmd.append(configstring)
         cmd.append("--tar_file_name")
         cmd.append("dropbox://" + os.path.join(opts.tardir, self.tarfile_name))
         cmd.append("--use-cvmfs-dropbox")
