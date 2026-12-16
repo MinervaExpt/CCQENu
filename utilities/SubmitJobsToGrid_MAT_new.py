@@ -532,15 +532,22 @@ class JobSubmitter:
             print(" in directory", os.getcwd())
             print("")
             tarpath = os.path.join(tmpdir, self.tarfile_name)
-            cmd = "tar --exclude={*.git,*.png,*.pdf,*.gif,*.csv,*.tbz2} -zcf  %s ./%s" % (
+            cmd = [
+                "tar",
+                " --exclude={*.git,*.png,*.pdf,*.gif,*.csv,*.tbz2}",
+                "-zcf",
                 tarpath,
-                self.basedirbasename,
-            )
-            print("Making tar", cmd)
+                "./%s" % self.basedirbasename,
+            ]
+            # "tar --exclude={*.git,*.png,*.pdf,*.gif,*.csv,*.tbz2} -zcf  %s ./%s" % (
+            #     tarpath,
+            #     self.basedirbasename,
+            # )
+            print("Making tar", " ".join(cmd))
             subprocess.run(cmd)
-            print("Making tar", cmd)
-            cmd2 = "cp %s %s/" % (tarpath, self.tardir)
-            print("Copying tar", cmd2)
+            cmd2 = ["cp", tarpath, " %s/" % (self.tardir)]
+            # cmd2 = "cp %s %s/" % (tarpath, self.tardir)
+            print("Copying tar", " ".join(cmd2))
 
             subprocess.run(cmd2)
             self.tarfile_ismade = True
