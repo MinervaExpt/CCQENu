@@ -54,5 +54,5 @@ python $WHEREIPUTMYCODE/CCQENu/utilities/SubmitJobsToGrid_MAT.py --stage=CCQEMAT
  --mail --prescale=1 --config=$configfile --exe=sidebands_v2 --setup=$setupscript \
  --tmpdir=/exp/minerva/data/users/nvaughan/tmp --expected-lifetime=$lifetime --memory=$memory --sample=${MYSAMPLE} #--debug --notimestamp
 
-# This copies the current script to the outdir, useful to rerun things maybe
-cp $0 ${OUTDIR}
+# # This copies the current script to the outdir, useful to rerun things maybe
+# cp $0 ${OUTDIR}
