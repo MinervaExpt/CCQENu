@@ -259,6 +259,8 @@ class JobSubmitter:
             print(
                 "--------------------------------------------------------------------------------"
             )
+            mywrapper.close()
+            subprocess.run(["chmod", "777", tmp_wrapper_name])
             # Now build the jobsub command
             jobsubcmd = self.writeJobsubCommand(
                 # tardir=opts.tardir,
