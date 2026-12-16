@@ -19,6 +19,5 @@ export string="cp \$0 \${OUTDIR}"
 export filename=big$1
 # echo "${string}"
 # echo $filename
-sed -i '/${string}/d' $filename
-echo "\n" >> $filename
-echo $string >> $filename
+sed '/${string}/d' $filename
+echo \n$string >> $filename
