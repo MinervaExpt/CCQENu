@@ -123,26 +123,27 @@
                     "selected_reco"
                 ]
             },
-            // "other_np": {
-            "for": [
-                "selected_reco"
-            ]
-        },
-        "multipion": {
-            "for": [
-                "selected_reco"
-            ]
-        },
-        "other": {
-            "for": [
-                "selected_reco"
-            ]
-        },
-        "qelikenot": {
-            // "for": ["selected_reco", "selected_truth", "truth", "response"]                
-            "for": [
-                "selected_reco"
-            ]
+            "other_np": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "multipion": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "other": {
+                "for": [
+                    "selected_reco"
+                ]
+            },
+            "qelikenot": {
+                // "for": ["selected_reco", "selected_truth", "truth", "response"]                
+                "for": [
+                    "selected_reco"
+                ]
+            },
         },
         "legend_entries": {
             "data": "Data",
