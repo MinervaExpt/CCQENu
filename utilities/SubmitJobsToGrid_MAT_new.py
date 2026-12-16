@@ -515,12 +515,15 @@ class JobSubmitter:
         except:
             print("could not submit")
         print("answer was", answer)
-        sf.write("\n")
-        sf.write(answer)
-        sf.close()
-        if answer == "failed":
+
+        # if answer == "failed":
+        if answer == 1:
+            sf.write("\n")
+            sf.write("failed")
+            sf.close()
             return False
         else:
+            sf.close()
             return True
 
     def cleanupArea(self, opts):
