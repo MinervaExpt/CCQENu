@@ -600,20 +600,21 @@ int main(const int argc, const char *argv[]) {
     //===========================================================================
     std::cout << "Loop and Fill Data " << "\n";
     if (!doextended2p2h) {
-        LoopAndFillEventSelectionMulti(datatags,
-                                       util,
-                                       data_error_bands,
-                                       variables1D,
-                                       variables2D,
-                                       variablesHD,
-                                       kData,
-                                       selectionCriteria,
-                                       model,
-                                       mcRescale,
-                                       closure,
-                                       mc_reco_to_csv,
-                                       dostatusbar,
-                                       doextended2p2h);
+        LoopAndFillEventSelectionMulti(
+            datatags,
+            util,
+            data_error_bands,
+            variables1D,
+            variables2D,
+            variablesHD,
+            kData,
+            selectionCriteria,
+            model,
+            mcRescale,
+            closure,
+            mc_reco_to_csv,
+            dostatusbar,
+            doextended2p2h);
 
         for (auto tag : datatags) {
             // std::cout << "Loop and Fill Data for " << tag << "\n";
@@ -635,20 +636,21 @@ int main(const int argc, const char *argv[]) {
         mcRescale.SetCat(cat);
     }
     std::cout << "Loop and Fill MC Reco " << "\n";
-    LoopAndFillEventSelectionMulti(selected_reco_tags,
-                                   util,
-                                   mc_error_bands,
-                                   variables1D,
-                                   variables2D,
-                                   variablesHD,
-                                   kMC,
-                                   selectionCriteria,
-                                   model,
-                                   mcRescale,
-                                   closure,
-                                   mc_reco_to_csv,
-                                   dostatusbar,
-                                   doextended2p2h);
+    LoopAndFillEventSelectionMulti(
+        selected_reco_tags,
+        util,
+        mc_error_bands,
+        variables1D,
+        variables2D,
+        variablesHD,
+        kMC,
+        selectionCriteria,
+        model,
+        mcRescale,
+        closure,
+        mc_reco_to_csv,
+        dostatusbar,
+        doextended2p2h);
 
     for (auto tag : selected_reco_tags) {
         // unsigned int loc = tag.find("___") + 3;
@@ -666,20 +668,21 @@ int main(const int argc, const char *argv[]) {
         selectionCriteria[tag]->resetStats();
     }
     std::cout << "Loop and Fill MC Reco " << "\n";
-    LoopAndFillEventSelectionMulti(truthtags,
-                                   util,
-                                   truth_error_bands,
-                                   variables1D,
-                                   variables2D,
-                                   variablesHD,
-                                   kMC,
-                                   selectionCriteria,
-                                   model,
-                                   mcRescale,
-                                   closure,
-                                   mc_reco_to_csv,
-                                   dostatusbar,
-                                   doextended2p2h);
+    LoopAndFillEventSelectionMulti(
+        truthtags,
+        util,
+        truth_error_bands,
+        variables1D,
+        variables2D,
+        variablesHD,
+        kMC,
+        selectionCriteria,
+        model,
+        mcRescale,
+        closure,
+        mc_reco_to_csv,
+        dostatusbar,
+        doextended2p2h);
     for (auto tag : truthtags) {
         // std::cout << "Loop and Fill MC Truth  for " << tag << "\n";
         // LoopAndFillEventSelection(tag, util, truth_error_bands,
