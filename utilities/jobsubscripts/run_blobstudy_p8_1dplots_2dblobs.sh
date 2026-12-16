@@ -13,7 +13,7 @@
 export baseOUTDIR=${SCRATCH}/eventloopout/thesis/blobstudies/December2026
 export lifetime=24h
 export memory=4000
-export setupscript=${UTILITIES}/setup_batch_mat9_p8.sh
+export setupscript=CCQENu/utilities/setup_batch_mat9_p8.sh
 
 export playlist=minervame5A
 export configfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobs1D_2d
