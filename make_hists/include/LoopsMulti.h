@@ -84,6 +84,10 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
         std::cout << "WARNING: trying to run data for extended2p2h, I won't fill anything" << std::endl;
         return;
     }
+    if (tags.size() == 0) {
+        std::cout << "tags are empty, skipping this one" << std::endl;
+        return;
+    }
     // Prepare loop
     MinervaUniverse::SetTruth(false);
     int nentries = -1;
@@ -145,7 +149,7 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
             }
         }
         csvFile << ";Interaction;nFSPart;FSPDGs;FSPartEs";
-        csvFile << ";tag;run;subrun;gate;slice";
+        csvFile << ";sample;cat;run;subrun;gate;slice";
         // csvFile << ";Arachne" << std::endl;
         csvFile << std::endl;
     }
@@ -159,7 +163,7 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
                 if (v->hasData[tag]) csvFile << ";" << v->GetName();
             }
         }
-        csvFile << ";run;subrun;gate;slice";
+        csvFile << ";sample;cat;run;subrun;gate;slice";
         // csvFile << ";Arachne" << std::endl;
         csvFile << std::endl;
     }
@@ -279,7 +283,9 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
                                 csvFile << FSPartPDG[nFSParts - 1] << "};{";
                                 for (int i = 0; i < nFSParts - 1; i++) csvFile << mc_FSPartE[i] << ",";
                                 csvFile << mc_FSPartE[nFSParts - 1] << "}";
-                                csvFile << ";" << tag;
+                                csvFile << ";" << sample;
+                                csvFile << ";" << cat;
+
                                 csvFile << ";" << universe->GetInt("mc_run");
                                 csvFile << ";" << universe->GetInt("mc_subrun");
                                 csvFile << ";" << universe->GetInt("mc_nthEvtInFile") + 1;
@@ -333,6 +339,8 @@ void LoopAndFillEventSelectionMulti(std::vector<std::string> tags,
                                         csvFile << "}";
                                     }
                                 }
+                                csvFile << ";" << sample;
+                                csvFile << ";" << cat;
                                 csvFile << ";" << universe->GetInt("ev_run");
                                 csvFile << ";" << universe->GetInt("ev_subrun");
                                 csvFile << ";" << universe->GetInt("ev_gate");

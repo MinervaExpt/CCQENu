@@ -706,7 +706,7 @@ int main(const int argc, const char *argv[]) {
                   << *selectionCriteria[tag] << "\n";
         selectionCriteria[tag]->resetStats();
     }
-    std::cout << "Loop and Fill MC Reco " << "\n";
+    std::cout << "Loop and Fill MC Truth " << "\n";
     LoopAndFillEventSelectionMulti(
         truthtags,
         util,
@@ -714,7 +714,7 @@ int main(const int argc, const char *argv[]) {
         variables1D,
         variables2D,
         variablesHD,
-        kMC,
+        kTruth,
         selectionCriteria,
         model,
         mcRescale,
