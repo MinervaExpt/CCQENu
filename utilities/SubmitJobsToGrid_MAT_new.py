@@ -291,6 +291,7 @@ class JobSubmitter:
         # First make the tarname
         self.tarfile_name = "myareatar_%s.tar.gz" % (self.tmp_tag_name)
         # If you're using an input tar, check if it exists
+        self.tardir = opts.tardir
         if opts.sametar == True and opts.oldtarfile != "NA":
             if os.path.exists((opts.tardir, opts.oldtarfile)):
                 # If it does, copy it and and change its name to the current one
@@ -534,7 +535,7 @@ class JobSubmitter:
             tarpath = os.path.join(tmpdir, self.tarfile_name)
             cmd = [
                 "tar",
-                " --exclude={*.git,*.png,*.pdf,*.gif,*.csv,*.tbz2}",
+                "--exclude={*.git,*.png,*.pdf,*.gif,*.csv,*.tbz2}",
                 "-zcf",
                 tarpath,
                 "./%s" % self.basedirbasename,
