@@ -236,18 +236,6 @@ class JobSubmitter:
                 opts.sample,
                 tmp_tag_name,
             )
-
-            # # First make the tarname
-            # self.tarfile_name = "myareatar_%s.tar.gz" % (tmp_tag_name)
-            # # If you're using an input tar, check if it exists
-            # if opts.sametar == True and opts.oldtarfile != "NA":
-            #     if os.path.exists((opts.tardir, opts.oldtarfile)):
-            #         # If it does, copy it and and change its name to the current one
-            #         shutil.copy(
-            #             os.path.join(opts.tardir, opts.oldtarfile),
-            #             os.path.join(opts.tardir, self.tarfile_name),
-            #         )
-            #         self.tarfile_ismade = True
             mywrapper = open(tmp_wrapper_name, "w")
             mywrapper.write("#!/bin/sh\n")  # don't wrap this one
             # Add everyting to the wrapper
@@ -290,14 +278,15 @@ class JobSubmitter:
         tmp_tarfile_name = "myareatar_%s.tar.gz" % (self.tmp_tag_name)
         # If you're using an input tar, check if it exists
         self.tardir = opts.tardir
-        if opts.sametar == True and opts.oldtarfile != "NA":
-            if os.path.exists((opts.tardir, opts.oldtarfile)):
-                # If it does, copy it and and change its name to the current one
-                shutil.copy(
-                    os.path.join(opts.tardir, opts.oldtarfile),
-                    os.path.join(opts.tardir, tmp_tarfile_name),
-                )
-                self.tarfile_ismade = True
+        if opts.sametar == True:
+            if opts.oldtarfile != "NA":
+                if os.path.exists((opts.tardir, opts.oldtarfile)):
+                    # If it does, copy it and and change its name to the current one
+                    shutil.copy(
+                        os.path.join(opts.tardir, opts.oldtarfile),
+                        os.path.join(opts.tardir, tmp_tarfile_name),
+                    )
+                    self.tarfile_ismade = True
             if "tarfile_name" in self:
                 tmp_tarfile_name = self.tarfile_name
         self.tarfile_name = tmp_tarfile_name
