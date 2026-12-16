@@ -7,6 +7,8 @@
     "6-5-2022 change the zstart cut to include the start",
     "add log10recoil"
   ],
+  "HyperD": {},
+  "2D": {},
   "1D": {
     "NeutCandsNClusters": {
       "reco": "NeutCandsNClusters",
@@ -66,7 +68,7 @@
     "NeutCandsvtxZDist": {
       "reco": "NeutCandsvtxZDist",
       "true": "NeutCandsvtxZDist",
-      "index":"NNeutCands",
+      "index": "NNeutCands",
       "name": "NeutCandsvtxZDist",
       "title": "Leading Blob zdist from vtx",
       "nbins": 10,
@@ -80,7 +82,7 @@
     "NeutCandsvtxSphereDist": {
       "reco": "NeutCandsvtxSphereDist",
       "true": "NeutCandsvtxSphereDist",
-      "index":"NNeutCands",
+      "index": "NNeutCands",
       "name": "NeutCandsvtxSphereDist",
       // "title": "Leading Blob spherical dist from vtx",
       "title": "d_{vtx}",
@@ -113,7 +115,7 @@
     "NeutCandsTrackEndZDist": {
       "reco": "NeutCandsTrackEndZDist",
       "true": "NeutCandsTrackEndZDist",
-      "index":"NNeutCands",
+      "index": "NNeutCands",
       "name": "NeutCandsTrackEndZDist",
       "title": "Blob z dist from track end",
       "nbins": 16,
@@ -379,7 +381,7 @@
         0.1125,
         0.2025,
         0.315,
-        0.5//,
+        0.5 //,
         // 1.0
       ],
       "fluxnorm": false

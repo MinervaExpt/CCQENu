@@ -7,6 +7,8 @@
     "6-5-2022 change the zstart cut to include the start",
     "add log10recoil"
   ],
+  "HyperD": {},
+  "2D": {},
   "1D": {
     "NProtonPionTracks": {
       "reco": "NProtonPionTracks",
@@ -202,7 +204,7 @@
         // // 0.24,
         // 0.30,
         // 0.50 //,
-    // 1.0
+        // 1.0
       ],
       "fluxnorm": false
     },
@@ -218,7 +220,7 @@
         0.1,
         0.18,
         0.3,
-        0.5//,
+        0.5 //,
         // 1.0
         // 0.0,
         // 0.015,
@@ -297,7 +299,7 @@
       // ],
       "fluxnorm": false
     },
-    "ERemovedFromTruthBlobs":{
+    "ERemovedFromTruthBlobs": {
       "reco": "ERemovedFromTruthBlobsGeV",
       "true": "TrueEAvailGeV",
       "name": "ERemovedFromTruthBlobs",
@@ -358,7 +360,7 @@
       "title": "E_{Excess} in GeV",
       "nbins": 20,
       "min": 0.001,
-      "max":0.301,
+      "max": 0.301,
       // "bins": [
       //   0.0015,
       //   0.005,
@@ -397,7 +399,7 @@
       "title": "Visible Missing Energy in GeV",
       "nbins": 20,
       "min": 0.001,
-      "max":0.401,
+      "max": 0.401,
       // "bins": [
       //   0.001,
       //   0.005,
@@ -414,7 +416,7 @@
       "fluxnorm": false,
       "for": [
         "selected_reco"
-      ]      
+      ]
     },
     "VisResidual": {
       "reco": "VisResidualGeV",
