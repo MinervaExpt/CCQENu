@@ -9,13 +9,12 @@
 
 # ==========
 # This is shared across all of these jobs
-# export baseOUTDIR=${SCRATCH}/eventloopout/thesis/blobstudies/December2026
-export baseOUTDIR=${SCRATCH}/test/December2026
+export baseOUTDIR=${SCRATCH}/eventloopout/thesis/blobstudies/December2026
 export mylifetime=24h
 export mymemory=4000
 export mysetupscript=CCQENu/utilities/setup_batch_mat9_p8.sh
 # export myplaylist=fullsample
-export myplaylist=minervame5A
+export myplaylist=fullsample
 # ======= First do all blobs
 # QElike
 export myconfigfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobsHD_all
