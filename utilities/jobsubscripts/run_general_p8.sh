@@ -10,23 +10,45 @@
 # ==========
 
 # QElike
-export OUTDIR=${SCRATCH}/eventloopout/thesis
-export lifetime=24h
-export memory=4000
-export setupscript=CCQENu/utilities/setup_batch_mat9_p8.sh
+export baseOUTDIR=${SCRATCH}/test/eventloopout/thesis/December2026
+export mylifetime=24h
+export mymemory=4000
+export mysetupscript=CCQENu/utilities/setup_batch_mat9_p8.sh
 
-export MYSAMPLE=QElike
+export myplaylist=cleanup
+
 export MYWARP=none
+export MYSAMPLE=QElike
 export MYMODEL=MnvTunev2.0.1
-export basetag=${MYMODEL}_${MYSAMPLE}
+export mybasetag=${MYMODEL}_${MYSAMPLE}
+export myconfigfile=nhv/config/thesis/AntiNu_v15_thesis_grid
+export mytag=${mybasetag}_general
+export OUTDIR=${baseOUTDIR}/general/${MYSAMPLE}
 
-export configfile=nhv/config/thesis/AntiNu_v15_thesis_grid
-export playlist=minervame5A
+# python $WHEREIPUTMYCODE/CCQENu/utilities/SubmitJobsToGrid_MAT.py --stage=CCQEMAT --outdir=${OUTDIR} \
+#  --basedir=$WHEREIPUTMYCODE --rundir=CCQENu/make_hists --playlist=$myplaylist --model=${MYMODEL} --warp=${MYWARP} --tag=$basetag \
+#  --mail --prescale=1 --config=$myconfigfile --exe=sidebands_v2 --setup=$setupscript \
+#  --tmpdir=/exp/minerva/data/users/nvaughan/tmp --expected-lifetime=$lifetime --memory=$memory --sample=${MYSAMPLE} #--debug --notimestamp
 
-python $WHEREIPUTMYCODE/CCQENu/utilities/SubmitJobsToGrid_MAT.py --stage=CCQEMAT --outdir=${OUTDIR} \
- --basedir=$WHEREIPUTMYCODE --rundir=CCQENu/make_hists --playlist=$playlist --model=${MYMODEL} --warp=${MYWARP} --tag=$basetag \
- --mail --prescale=1 --config=$configfile --exe=sidebands_v2 --setup=$setupscript \
- --tmpdir=/exp/minerva/data/users/nvaughan/tmp --expected-lifetime=$lifetime --memory=$memory --sample=${MYSAMPLE} #--debug --notimestamp
+python3 $WHEREIPUTMYCODE/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py --stage=CCQEMAT  --outdir=${OUTDIR} \
+    --basedir=$WHEREIPUTMYCODE \
+    --rundir=CCQENu/make_hists \
+    --playlist=$myplaylist \
+    --model=${MYMODEL} \
+    --warp=${MYWARP} \
+    --tag=$mytag \
+    --mail \
+    --prescale=1 \
+    --config=$myconfigfile \
+    --exe=sidebands_v2 \
+    --setup=$mysetupscript \
+    --tmpdir=/exp/minerva/data/users/nvaughan/tmp \
+    --sametar \
+    --expected-lifetime=$mylifetime \
+    --memory=$mymemory \
+    --sample=${MYSAMPLE} \
+    --debug
+    # --notimestamp
 
 # # This copies the current script to the outdir, useful to rerun things maybe
 # cp "$0" ${OUTDIR}/subscript
