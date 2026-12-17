@@ -230,7 +230,7 @@ class JobSubmitter:
         # Add the time stamp to tag
 
         # First check the playlists you want
-        self.GetPlaylistLists(opts)
+        playlist_list = self.GetPlaylistLists(opts)
 
         # Now set up all the dirs you need
         self.SetupBaseDirs(opts)
@@ -605,6 +605,7 @@ class JobSubmitter:
         Setup the various directories you need
         """
         print("================================================================================")
+        print("Setting up the directories for the base outdir and tar files")
         # First set up the out dir
         if not os.path.exists(opts.outdir) and not opts.debug:
             print("Looks like opts.outdir doesn't exist", opts.outdir, "...Making it now")
@@ -642,8 +643,9 @@ class JobSubmitter:
 
     def SetupSubDirs(self, opts, playlist, tag_name):
         # This is the output for each playlist
+        print("setting up the sub out directories")
         suboutdir = os.path.join(opts.outdir, playlist + "_" + opts.sample + "_" + tag_name)
-        print("sub outdir", suboutdir)
+        print("sub outdir:", suboutdir)
         # Make outdir if not exist
         if not os.path.isdir(suboutdir) and not opts.debug:
             # print("make a new sub output dir", suboutdir)
