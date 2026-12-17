@@ -17,7 +17,7 @@ export mysetupscript=CCQENu/utilities/setup_batch_mat9_p8.sh
 export myplaylist=fullsample
 # ======= First do all blobs
 # QElike
-export myconfigfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobsHD_all
+# export myconfigfile=nhv/config/thesis/AntiNu_v15_thesis_grid_blobsHD_all
 
 # export MYWARP=none
 # export MYSAMPLE=QElike
