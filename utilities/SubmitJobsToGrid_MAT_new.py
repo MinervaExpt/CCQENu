@@ -582,7 +582,7 @@ class JobSubmitter:
         if not os.path.exists(opts.outdir) and not opts.debug:
             print("Looks like opts.outdir doesn't exist", opts.outdir, "...Making it now")
             os.makedirs(opts.outdir)
-        self.baseoutdir = outdir
+        self.baseoutdir = opts.outdir
         # This is the directory that has the stuff you want to run
         print("basedirpath", opts.basedirpath)
         print("")
