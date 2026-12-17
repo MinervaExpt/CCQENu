@@ -78,7 +78,33 @@ def writeOptions(parser):
         help="[OPTIONAL] Sample type to set $MYSAMPLE when doing 1 sample/job otherwise you can still use a hardcoded list of samples ",
         default="QElike",
     )
-    parser.add_option("--playlist", dest="playlist", help="Playlist type", default="minervame5A")
+    parser.add_option(
+        "--playlist",
+        dest="playlist",
+        help="Playlist type",
+        default="minervame5A",
+        choices=[
+            "minervame5A",
+            "minervame6A",
+            "minervame6B",
+            "minervame6C",
+            "minervame6D",
+            "minervame6E",
+            "minervame6F",
+            "minervame6G",
+            "minervame6H",
+            "minervame6I",
+            "minervame6J",
+            "fullsample",
+        ],
+    )
+    parser.add_option(
+        "--cleanup",
+        dest="docleanup",
+        help="[OPTIONAL] If you want to rerun jobs that failed at submission or failed to write out a root file",
+        default="NONE",
+        choices=["submitscripts", "outdirs", "outroot", "NONE"],
+    )
     parser.add_option(
         "--model",
         dest="model",
@@ -227,7 +253,7 @@ class JobSubmitter:
                 tmp_tag_name += timeform()
             self.tmp_tag_name = tmp_tag_name
 
-            self.SetupSubDirs(opts, tag_name=tmp_tag_name, playlist=playlist)
+            tmp_suboutdir = self.SetupSubDirs(opts, tag_name=tmp_tag_name, playlist=playlist)
             # First you need to make a wrapper
             tmp_wrapper_name = "%s_%s_%s_%s_%s_wrapper_%s.sh" % (
                 opts.stage,
@@ -255,6 +281,7 @@ class JobSubmitter:
                 wrapper=mywrapper,
                 playlist=playlist,
                 tag=tmp_tag_name,
+                suboutdir=tmp_suboutdir,
                 opts=opts,
             )
             print(
@@ -355,7 +382,7 @@ class JobSubmitter:
         self.writewrap(wrapper, 'echo "after setup";pwd\n')
         return
 
-    def writeMacro(self, wrapper, tag, playlist, opts):
+    def writeMacro(self, wrapper, tag, playlist, suboutdir, opts):
         """
         This writes the macro (eg sidebands_v2) command to the wrapper
         """
@@ -389,9 +416,9 @@ class JobSubmitter:
         self.writewrap(wrapper, 'echo "run returned " $?\n')
         self.writewrap(wrapper, "ls -lrt\n")
         if not opts.debug:
-            self.writewrap(wrapper, "ifdh cp -D *.root " + opts.outdir + "/\n")
+            self.writewrap(wrapper, "ifdh cp -D *.root " + suboutdir + "/\n")
             self.writewrap(wrapper, 'echo "ifdh returned " $?\n')
-            self.writewrap(wrapper, "ifdh cp -D %s %s/\n" % (mylog, opts.outdir))
+            self.writewrap(wrapper, "ifdh cp -D %s %s/\n" % (mylog, suboutdir))
             self.writewrap(wrapper, 'echo "ifdh returned " $?\n')
 
         return
@@ -623,10 +650,13 @@ class JobSubmitter:
             print("Couldn't find it, making it myself")
             os.makedirs(suboutdir)
         print("")
+        return suboutdir
 
     def GetPlaylistLists(self, opts):
+        playlist_list = [opts.playlist]
+        # If you set it as full sample, do this
         if opts.playlist == "fullsample":
-            self.playlist_list = [
+            playlist_list = [
                 "minervame5A",
                 "minervame6A",
                 "minervame6B",
@@ -639,29 +669,51 @@ class JobSubmitter:
                 "minervame6I",
                 "minervame6J",
             ]
-            return
-        if opts.playlist == "cleanup":
-            # If nothing is in the output, just do all the playlists
-            if not os.path.exists(opts.outdir) and not opts.debug:
-                self.playlist_list = self.fullsample
-                return
-            found_playlists = []
-            if not opts.debug:
-                dir_list = os.scandir(opts.outdir)
-                # Look at everything in the output
-                for entry in dir_list:
-                    # check if there's an outdir for each playlist
-                    for playlist in self.fullsample:
-                        tmp_name = "%s_%s_%s" % (playlist, opts.sample, self.tag_name)
-                        if entry.is_dir() and tmp_name in entry.name:
-                            # if there is, check that it has an output in it
-                            subdir_list = os.scandir(entry.path)
-                            for subentry in subdir_list:
-                                if subentry.is_file() and ".root" in subentry.name:
-                                    # If it does, add it to the list of good playlists
-                                    found_playlists.append(playlist)
-            # Also, check the logs from the jobsubmit
-            print("checking failed job submissions")
+        # If you don't want cleanup, just return this list
+        if opts.docleanup == "NONE":
+            print("Running these playlists", playlist_list)
+            self.playlist_list = playlist_list
+            return playlist_list
+        print("Doing cleanup for missed jobs...")
+        # If you have clean up chosen, you can check a few options
+        # If there's no outdir at all, then you haven't run this yet, just do the requested playlist
+        if not os.path.exists(opts.outdir):
+            print(
+                "\tCouldn't find the base outdir, so just running requested playlists:",
+                playlist_list,
+            )
+            self.playlist_list = playlist_list
+            return playlist_list
+
+        # This is where the playlists you don't need to cleanup go
+        found_playlists = []
+        # If you want to check just the outdir
+        if opts.docleanup in ["outdirs", "outroot"]:
+            if opts.docleanup == "outdirs":
+                print("For cleanup, checking for out sub directories...")
+            if opts.docleanup == "outroot":
+                print("For cleanup, checking for out root files...")
+            dir_list = os.scandir(opts.outdir)
+            # Look at everything in the output
+            for entry in dir_list:
+                # check if there's an outdir for each playlist
+                for playlist in self.fullsample:
+                    tmp_name = "%s_%s_%s" % (playlist, opts.sample, self.tag_name)
+                    if entry.is_dir() and tmp_name in entry.name:
+                        # If just doing outdirs, then add the playlist and keep going
+                        if opts.docleanup == "outdirs":
+                            found_playlists.append(playlist)
+                            continue
+                        # If doing outroot files, check those exist too
+                        subdir_list = os.scandir(entry.path)
+                        for subentry in subdir_list:
+                            if subentry.is_file() and ".root" in subentry.name:
+                                # If it does, add it to the list of good playlists
+                                found_playlists.append(playlist)
+
+        # If you want to check just submit scripts
+        if opts.docleanup == "submitscripts":
+            print("For cleanup, checking for failed jobsub_submits...")
             cwd_dir_list = os.scandir(os.getcwd())
             print(self.fullsample)
             for entry in cwd_dir_list:
@@ -686,18 +738,75 @@ class JobSubmitter:
                                 found_playlists.append(playlist)
                         else:
                             print("possible failed playlist %s" % playlist)
-            # Make a list of playlists of everything missing
-            self.playlist_list = [
-                playlist for playlist in self.fullsample if playlist not in found_playlists
-            ]
-            print(
-                "Couldn't find these missing playlists while doing a cleanup run",
-                self.playlist_list,
-            )
+        print("\tFound these playlists:", found_playlists)
+        playlist_list = [
+            playlist for playlist in self.fullsample if playlist not in found_playlists
+        ]
+        print(
+            "\tCouldn't find these missing playlists while doing a cleanup run:",
+            playlist_list,
+        )
+        self.playlist_list = playlist_list
+        return playlist_list
+        # return
+        # if opts.playlist == "cleanup":
+        #     # If nothing is in the output, just do all the playlists
+        #     if not os.path.exists(opts.outdir) and not opts.debug:
+        #         self.playlist_list = self.fullsample
+        #         return
+        #     found_playlists = []
+        #     if not opts.debug:
+        #         dir_list = os.scandir(opts.outdir)
+        #         # Look at everything in the output
+        #         for entry in dir_list:
+        #             # check if there's an outdir for each playlist
+        #             for playlist in self.fullsample:
+        #                 tmp_name = "%s_%s_%s" % (playlist, opts.sample, self.tag_name)
+        #                 if entry.is_dir() and tmp_name in entry.name:
+        #                     # if there is, check that it has an output in it
+        #                     subdir_list = os.scandir(entry.path)
+        #                     for subentry in subdir_list:
+        #                         if subentry.is_file() and ".root" in subentry.name:
+        #                             # If it does, add it to the list of good playlists
+        #                             found_playlists.append(playlist)
+        #     # Also, check the logs from the jobsubmit
+        #     print("checking failed job submissions")
+        #     cwd_dir_list = os.scandir(os.getcwd())
+        #     print(self.fullsample)
+        #     for entry in cwd_dir_list:
+        #         for playlist in self.fullsample:
+        #             tmp_wrapper_basename = "%s_%s_%s_%s_%s_wrapper_%s" % (
+        #                 opts.stage,
+        #                 playlist,
+        #                 opts.model,
+        #                 opts.warp,
+        #                 opts.sample,
+        #                 self.tag_name,  # this should not have the time stamp on it
+        #             )
+        #             if ".log" not in entry.name:
+        #                 continue
+        #             if tmp_wrapper_basename not in entry.name:
+        #                 continue
+        #             with open(entry.path) as f:
+        #                 for line in f:
+        #                     pass
+        #                 if line != "failed":
+        #                     if playlist not in found_playlists:
+        #                         found_playlists.append(playlist)
+        #                 else:
+        #                     print("possible failed playlist %s" % playlist)
+        #     # Make a list of playlists of everything missing
+        #     self.playlist_list = [
+        #         playlist for playlist in self.fullsample if playlist not in found_playlists
+        #     ]
+        #     print(
+        #         "Couldn't find these missing playlists while doing a cleanup run",
+        #         self.playlist_list,
+        #     )
 
-            return
-        else:
-            self.playlist_list = [opts.playlist]
+        #     return
+        # else:
+        #     self.playlist_list = [opts.playlist]
 
     # write a line to the wrapper, make certain it is properly terminated
     def writewrap(self, mywrapper, text):

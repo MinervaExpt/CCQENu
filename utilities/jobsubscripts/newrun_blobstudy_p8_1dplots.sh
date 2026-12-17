@@ -9,7 +9,7 @@
 
 # ==========
 # This is shared across all of these jobs
-export baseOUTDIR=${SCRATCH}/eventloopout/thesis/blobstudies/December2026
+export baseOUTDIR=${SCRATCH}/eventloopout/thesis/blobstudies/December2026/trying
 # export baseOUTDIR=${SCRATCH}/test/December2026
 export mylifetime=24h
 export mymemory=4000
@@ -26,7 +26,7 @@ export MYSAMPLE=QElike
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
 export mytag=${basetag}_blobstudy_plots1d_nocuts_allblobs_new
-export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/allblobs/plots1d/
+export OUTDIR=${baseOUTDIR}/${MYSAMPLE}/allblobs/plots1d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --stage=CCQEMAT \
@@ -47,6 +47,7 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
+    # --docleanup=$mycleanup \
     # --debug
     # --notimestamp
 
@@ -56,7 +57,7 @@ export MYSAMPLE=QElike1track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
 export mytag=${basetag}_blobstudy_plots1d_nocuts_allblobs_new
-export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/allblobs/plots1d/
+export OUTDIR=${baseOUTDIR}/${MYSAMPLE}/allblobs/plots1d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --stage=CCQEMAT \
@@ -77,6 +78,7 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
+    # --docleanup=$mycleanup \
     # --debug
     # --notimestamp
 
@@ -86,7 +88,7 @@ export MYSAMPLE=QElike2track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
 export mytag=${basetag}_blobstudy_plots1d_nocuts_allblobs_new
-export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/allblobs/plots1d/
+export OUTDIR=${baseOUTDIR}/${MYSAMPLE}/allblobs/plots1d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --stage=CCQEMAT \
@@ -107,6 +109,7 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
+    # --docleanup=$mycleanup \
     # --debug
     # --notimestamp
 
@@ -119,7 +122,7 @@ export MYSAMPLE=QElike
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
 export mytag=${basetag}_blobstudy_plots1d_nocuts_2dblobs_new
-export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/2dblobs/plots1d/
+export OUTDIR=${baseOUTDIR}/${MYSAMPLE}/2dblobs/plots1d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --stage=CCQEMAT \
@@ -140,6 +143,7 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
+    # --docleanup=$mycleanup \
     # --debug
     # --notimestamp
 
@@ -149,7 +153,7 @@ export MYSAMPLE=QElike1track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
 export mytag=${basetag}_blobstudy_plots1d_nocuts_2dblobs_new
-export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/2dblobs/plots1d/
+export OUTDIR=${baseOUTDIR}/${MYSAMPLE}/2dblobs/plots1d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --stage=CCQEMAT \
@@ -170,6 +174,7 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
+    # --docleanup=$mycleanup \
     # --debug
     # --notimestamp
 
@@ -179,7 +184,7 @@ export MYSAMPLE=QElike2track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
 export mytag=${basetag}_blobstudy_plots1d_nocuts_2dblobs_new
-export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/2dblobs/plots1d/
+export OUTDIR=${baseOUTDIR}/${MYSAMPLE}/2dblobs/plots1d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --stage=CCQEMAT \
@@ -200,6 +205,7 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
+    # --docleanup=$mycleanup \
     # --debug
     # --notimestamp
 
@@ -213,7 +219,7 @@ export MYSAMPLE=QElike
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
 export mytag=${basetag}_blobstudy_plots1d_nocuts_3dblobs_new
-export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/3dblobs/plots1d/
+export OUTDIR=${baseOUTDIR}/${MYSAMPLE}/3dblobs/plots1d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --stage=CCQEMAT \
@@ -234,6 +240,7 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
+    # --docleanup=$mycleanup \
     # --debug
     # --notimestamp
 
@@ -243,7 +250,7 @@ export MYSAMPLE=QElike1track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
 export mytag=${basetag}_blobstudy_plots1d_nocuts_3dblobs_new
-export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/3dblobs/plots1d/
+export OUTDIR=${baseOUTDIR}/${MYSAMPLE}/3dblobs/plots1d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --stage=CCQEMAT \
@@ -264,6 +271,7 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
+    # --docleanup=$mycleanup \
     # --debug
     # --notimestamp
 
@@ -273,7 +281,7 @@ export MYSAMPLE=QElike2track
 export MYMODEL=MnvTunev2.0.1
 export basetag=${MYMODEL}_${MYSAMPLE}
 export mytag=${basetag}_blobstudy_plots1d_nocuts_3dblobs_new
-export OUTDIR=${baseOUTDIR}/new/${MYSAMPLE}/3dblobs/plots1d/
+export OUTDIR=${baseOUTDIR}/${MYSAMPLE}/3dblobs/plots1d/
 
 python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --stage=CCQEMAT \
@@ -294,6 +302,7 @@ python ${WHEREIPUTMYCODE}/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py \
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
+    # --docleanup=$mycleanup \
     # --debug
     # --notimestamp
  
