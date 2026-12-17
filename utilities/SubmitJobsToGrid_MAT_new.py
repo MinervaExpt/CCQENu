@@ -505,8 +505,9 @@ class JobSubmitter:
                     cmd=command,
                     opts=opts,
                 )
-                print("sleeping for 15 seconds...")
-                time.sleep(15)
+                sleeptime = (tries - 1) * 10
+                print("sleeping for %s seconds..." % (str(sleeptime)))
+                time.sleep(sleeptime)
             if not good:
                 print("Failed after", tries, "attempts. Will not try again")
                 self.bad_playlists.append(self.playlist_list[i])
@@ -544,6 +545,12 @@ class JobSubmitter:
         # sf.write("\n")
         # sf.write("failed")
         # sf.close()
+        if opts.debug:
+            sf.write("\n")
+            sf.write("failed")
+            sf.close()
+            # if answer == "failed":
+            return False
         if answer.returncode != 0:
             sf.write("\n")
             sf.write("failed")

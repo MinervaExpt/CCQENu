@@ -47,7 +47,7 @@ python3 $WHEREIPUTMYCODE/CCQENu/utilities/SubmitJobsToGrid_MAT_new.py --stage=CC
     --expected-lifetime=$mylifetime \
     --memory=$mymemory \
     --sample=${MYSAMPLE} \
-    # --debug
+    --debug
     # --notimestamp
 
 # # This copies the current script to the outdir, useful to rerun things maybe
