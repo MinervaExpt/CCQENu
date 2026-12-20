@@ -7,7 +7,8 @@
 # from re import L
 import sys, os
 import ROOT
-ROOT.gROOT.SetBatch(True) # Run in batch mode
+
+ROOT.gROOT.SetBatch(True)  # Run in batch mode
 from ROOT import (
     gROOT,
     gStyle,
@@ -28,19 +29,21 @@ from ROOT import (
 )
 from PlotUtils import MnvH1D, MnvH2D, HyperDimLinearizer, GridCanvas
 import math
+
 # import json5 as json
 import json, re
 import datetime
+
 mydate = datetime.datetime.now()
 month = mydate.strftime("%B")
 year = mydate.strftime("%Y")
 
 IncludeSysBool = False
-global_noData = True    # use this to plot MC only types
+global_noData = True  # use this to plot MC only types
 noData = global_noData  # dummy bc dumb
-dotypes = False          # use this if ou want to do by types
-dotuned= False           # use this if you have tuned hists
-doratio = True          # use this if you want to include a data/mc ratio
+dotypes = False  # use this if ou want to do by types
+dotuned = False  # use this if you have tuned hists
+doratio = True  # use this if you want to include a data/mc ratio
 # projY = True
 sig_only = False
 do_data = True
@@ -119,43 +122,44 @@ bincomb_dict = {
         ],
         [
             15,
-        ]
+        ],
     ],
 }
 
 pad_selection = {
     "NeutCandsMuonCosTheta_NeutCandsvtxSphereDist_NeutCandsTopMCPID": [],
-    "NeutCandsEdep_NeutCandsvtxSphereDist_NeutCandsTopMCPID": 
-        [
-            1,
-            2,
-            11,
-        ],
-    "NeutCandsEdep_NeutCandsMuonCosTheta_NeutCandsTopMCPID":
-        [
-            1,
-            2,
-            7,
-        ],
-    "NeutCandsEdep_NeutCandsTrackEndDist_NeutCandsTopMCPID": 
-        [
-            1,
-            3,
-            9,
-        ],
+    "NeutCandsEdep_NeutCandsvtxSphereDist_NeutCandsTopMCPID": [
+        1,
+        2,
+        11,
+    ],
+    "NeutCandsEdep_NeutCandsMuonCosTheta_NeutCandsTopMCPID": [
+        1,
+        2,
+        7,
+    ],
+    "NeutCandsEdep_NeutCandsTrackEndDist_NeutCandsTopMCPID": [
+        1,
+        3,
+        9,
+    ],
 }
 
-ROOT.gStyle.SetEndErrorSize(end_error_size) # This makes the ticks at the end of the error bars longer
+ROOT.gStyle.SetEndErrorSize(
+    end_error_size
+)  # This makes the ticks at the end of the error bars longer
 
 
-def GetHistDict(i_file,POTScale):
+def GetHistDict(i_file, POTScale):
     groups = {}
     keys = i_file.GetListOfKeys()
     for k in keys:
         name = k.GetName()
-        if "___" not in name: continue
+        if "___" not in name:
+            continue
         parse = name.split("___")
-        if len(parse) < 5: continue
+        if len(parse) < 5:
+            continue
         hist = parse[0]
         sample = parse[1]
         cat = parse[2]
@@ -181,7 +185,7 @@ def GetHistDict(i_file,POTScale):
 
         h = i_file.Get(name).Clone()
         if h.GetEntries() <= 0:
-            print("hist %s has no entries. Skipping..."%name)
+            print("hist %s has no entries. Skipping..." % name)
             continue
         if "data" in cat:
             h.SetMarkerColor(ROOT.kBlack)
@@ -219,10 +223,14 @@ def GetHistDict(i_file,POTScale):
                 if missing_bkg or "qelike" not in groups[a_hist][b_sample][c_var]:
                     continue
                 tmp_qelikenot_hist = groups[a_hist][b_sample][c_var][backgrounds[0]].Clone(
-                    groups[a_hist][b_sample][c_var][backgrounds[0]].GetName().replace(backgrounds[0],"qelikenot")
+                    groups[a_hist][b_sample][c_var][backgrounds[0]]
+                    .GetName()
+                    .replace(backgrounds[0], "qelikenot")
                 )
                 tmp_mctot_hist = groups[a_hist][b_sample][c_var]["qelike"].Clone(
-                    groups[a_hist][b_sample][c_var]["qelike"].GetName().replace(backgrounds[0],"mctot")
+                    groups[a_hist][b_sample][c_var]["qelike"]
+                    .GetName()
+                    .replace(backgrounds[0], "mctot")
                 )
                 for bkgcat in backgrounds:
                     tmp_qelikenot_hist.Add(groups[a_hist][b_sample][c_var][bkgcat])
@@ -232,8 +240,6 @@ def GetHistDict(i_file,POTScale):
                 if "mctot" not in groups[a_hist][b_sample][c_var]:
                     groups[a_hist][b_sample][c_var]["mctot"] = tmp_mctot_hist
     return groups
-    
-
 
 
 def GetHistDictHD(i_file, POTScale):
@@ -255,21 +261,21 @@ def GetHistDictHD(i_file, POTScale):
         variable = parse[3]
         types = parse[4]
         if sample not in samplestodo:
-            print("skipping hist not in samplestodo %s"%name)
+            print("skipping hist not in samplestodo %s" % name)
             continue
         if "reconstructed" not in types:
             continue
         if "simulfit" in types:
             continue
-        if "tuned" not in types and dotuned and cat!="data":
+        if "tuned" not in types and dotuned and cat != "data":
             continue
         if "tuned" in types and not dotuned:
             continue
-        if cat not in catstodo: 
+        if cat not in catstodo:
             continue
         if hist == "h":
             continue
-        if hist != "hHD" and cat != "data": # and (not dotypes):
+        if hist != "hHD" and cat != "data":  # and (not dotypes):
             continue
         # if hist != "h2D": # and dotypes:
         #     continue
@@ -279,17 +285,17 @@ def GetHistDictHD(i_file, POTScale):
         if "tuned" in types:
             flag = "reconstructed_tuned_types_"
         h = f.Get(name).Clone()
-        if h.GetEntries() <= 0 and index not in [1,2,3,4,8]: 
-            print("Skipping hist %s because it has no entries"%name)
+        if h.GetEntries() <= 0 and index not in [1, 2, 3, 4, 8]:
+            print("Skipping hist %s because it has no entries" % name)
             h.Print()
             continue
         index = 0
         if "types" in types:
             if not dotypes:
                 continue
-            tmp_index = int(parse[4].replace(flag,""))
+            tmp_index = int(parse[4].replace(flag, ""))
             if tmp_index == 0:
-                print("Skipping hist of types0 %s"%name)
+                print("Skipping hist of types0 %s" % name)
                 continue
             index = tmp_index
         if hist == "hHD":
@@ -303,22 +309,22 @@ def GetHistDictHD(i_file, POTScale):
                 if variable not in varsHDtodo:
                     varsHDtodo.append(variable)
                 # Add to list to check later if there's a 1D data that exists
-                if "%s_%s"%(tmp_xvar,tmp_yvar) not in vars2Dtodo:
-                    vars2Dtodo.append("%s_%s"%(tmp_xvar,tmp_yvar))
+                if "%s_%s" % (tmp_xvar, tmp_yvar) not in vars2Dtodo:
+                    vars2Dtodo.append("%s_%s" % (tmp_xvar, tmp_yvar))
             else:
                 print("Skipping variable that isn't formatted properly: ", variable)
                 continue
-        if hist == "h2D":# and dotypes:
+        if hist == "h2D":  # and dotypes:
             if len(variable.split("_")) == 2:
                 if variable not in vars2Dtodo:
                     vars2Dtodo.append(variable)
             else:
                 print("Skipping variable that isn't formatted properly: ", variable)
                 continue
-        
+
         # h = f.Get(name).Clone()
-        # if h.GetEntries() <= 0 and index not in [1,2,3,4,8]: 
-        # # if h.GetEntries() <= 0 and index not in [1,2,3,8]: 
+        # if h.GetEntries() <= 0 and index not in [1,2,3,4,8]:
+        # # if h.GetEntries() <= 0 and index not in [1,2,3,8]:
         #     print("Skipping hist %s because it has no entries"%name)
         #     # h.Print()
         #     continue
@@ -332,7 +338,7 @@ def GetHistDictHD(i_file, POTScale):
             groups[sample][variable][cat] = {}
         if index not in groups[sample][variable][cat]:
             groups[sample][variable][cat][index] = {}
-        print("%s %s %s"%(sample, variable, cat))
+        print("%s %s %s" % (sample, variable, cat))
         if "data" in cat:
             h.SetMarkerColor(ROOT.kBlack)
             h.SetLineColor(ROOT.kBlack)
@@ -358,18 +364,27 @@ def GetHistDictHD(i_file, POTScale):
         print("Combining backgrounds for a total background")
         for a_sample in groups:
             for b_var in groups[a_sample]:
-                if len(b_var.split("_")) != 3: continue
+                if len(b_var.split("_")) != 3:
+                    continue
                 if "qelikenot" in groups[a_sample][b_var]:
                     print("Found a qelikenot already")
                     continue
                 groups[a_sample][b_var]["qelikenot"] = {}
                 for itype in groups[a_sample][b_var][backgrounds[0]]:
-                    tmp_qelikenot_name = groups[a_sample][b_var][backgrounds[0]][itype].GetName().replace(backgrounds[0],"qelikenot")
-                    tmp_qelikenot_hist = groups[a_sample][b_var][backgrounds[0]][itype].Clone(tmp_qelikenot_name)
+                    tmp_qelikenot_name = (
+                        groups[a_sample][b_var][backgrounds[0]][itype]
+                        .GetName()
+                        .replace(backgrounds[0], "qelikenot")
+                    )
+                    tmp_qelikenot_hist = groups[a_sample][b_var][backgrounds[0]][itype].Clone(
+                        tmp_qelikenot_name
+                    )
                     # print(backgrounds[0])
                     for c_cat in backgrounds[1:]:
-                        if c_cat in ["data","mctot","qelike","qelikenot"]: continue
-                        if c_cat not in catstodo: continue
+                        if c_cat in ["data", "mctot", "qelike", "qelikenot"]:
+                            continue
+                        if c_cat not in catstodo:
+                            continue
                         # print(c_cat)
                         tmp_qelikenot_hist.Add(groups[a_sample][b_var][c_cat][itype])
                     groups[a_sample][b_var]["qelikenot"][itype] = tmp_qelikenot_hist.Clone()
@@ -377,15 +392,21 @@ def GetHistDictHD(i_file, POTScale):
     print("Making a total MC histogram")
     for a_sample in groups:
         for b_var in groups[a_sample]:
-            if len(b_var.split("_")) != 3: continue
+            if len(b_var.split("_")) != 3:
+                continue
             if "mctot" in groups[a_sample][b_var]:
                 print("Found a mctot already")
                 continue
             groups[a_sample][b_var]["mctot"] = {}
-            mctot_name = groups[a_sample][b_var]["qelike"][0].GetName().replace("qelike","mctot")
+            mctot_name = groups[a_sample][b_var]["qelike"][0].GetName().replace("qelike", "mctot")
             tmp_mctot_hist = groups[a_sample][b_var]["qelike"][0].Clone(mctot_name)
             for cat in groups[a_sample][b_var]:
-                if cat in ["data","qelike","qelikenot","mctot",]:
+                if cat in [
+                    "data",
+                    "qelike",
+                    "qelikenot",
+                    "mctot",
+                ]:
                     continue
                 if sig_only and cat in backgrounds:
                     continue
@@ -398,7 +419,7 @@ def GetHistDictHD(i_file, POTScale):
     #         groups[a_sample][b_var]["cumilative"] = {}
     #         cumulative_name = groups[a_sample][b_var]["qelike"][0].GetName().replace("qelike","cumulative")
     print("Finished making hist dict")
-    return groups        
+    return groups
 
 
 def GetHDBinning(i_file, varHD_name):
@@ -408,7 +429,7 @@ def GetHDBinning(i_file, varHD_name):
     else:
         bigvarconfig_string = i_file.Get("varsFile_5A").GetTitle()
     # print(bigvarconfig_string)
-    bigvarconfig_dict = json.loads(re.sub("//.*","",bigvarconfig_string,flags=re.MULTILINE))
+    bigvarconfig_dict = json.loads(re.sub("//.*", "", bigvarconfig_string, flags=re.MULTILINE))
     if varHD_name in bigvarconfig_dict["HyperD"].keys():
         varHDconfig = bigvarconfig_dict["HyperD"][varHD_name]
         axisvars = varHDconfig["vars"]
@@ -424,20 +445,21 @@ def GetHDBinning(i_file, varHD_name):
         elif "nbins" in varconfig.keys():
             min = varconfig["min"]
             max = varconfig["max"]
-            width = (max - min)/varconfig["nbins"]
-            bins1D = [min + bin*width for bin in range(0,varconfig["nbins"]+1)]
+            width = (max - min) / varconfig["nbins"]
+            bins1D = [min + bin * width for bin in range(0, varconfig["nbins"] + 1)]
             # print(bins1D)
             bins.append(bins1D)
     # print(bins)
     return bins
 
-def GetHDAnalysisType(i_file,varHD_name):
+
+def GetHDAnalysisType(i_file, varHD_name):
     if "varsFile" in i_file.GetListOfKeys():
         bigvarconfig_string = i_file.Get("varsFile").GetTitle()
     else:
         bigvarconfig_string = i_file.Get("varsFile_5A").GetTitle()
     # print(bigvarconfig_string)
-    bigvarconfig_dict = json.loads(re.sub("//.*","",bigvarconfig_string,flags=re.MULTILINE))
+    bigvarconfig_dict = json.loads(re.sub("//.*", "", bigvarconfig_string, flags=re.MULTILINE))
     if varHD_name not in bigvarconfig_dict["HyperD"].keys():
         return 1
     varHDconfig = bigvarconfig_dict["HyperD"][varHD_name]
@@ -467,15 +489,16 @@ def MakePlotDir(subdir=""):
         os.mkdir(plotdir)
     if subdir == "":
         return plotdir
-    if not os.path.exists(os.path.join(plotdir, subdir,cwd_subpath)):
-        print("Can't find plot dir. Making it now... ", os.path.join(plotdir, subdir,cwd_subpath))
-        os.makedirs(os.path.join(plotdir, subdir,cwd_subpath), exist_ok = True)
-    
+    if not os.path.exists(os.path.join(plotdir, subdir, cwd_subpath)):
+        print("Can't find plot dir. Making it now... ", os.path.join(plotdir, subdir, cwd_subpath))
+        os.makedirs(os.path.join(plotdir, subdir, cwd_subpath), exist_ok=True)
+
     print(os.path.join(plotdir, subdir, cwd_subpath))
     # sys.exit(1)
     return os.path.join(plotdir, subdir, cwd_subpath)
 
-def MakeThesisPlotDir(subdir = ""):
+
+def MakeThesisPlotDir(subdir=""):
     plotdir = ""
     base_plotdir = os.environ.get("THESISPLOTDIR")
     if base_plotdir == None:
@@ -492,7 +515,7 @@ def MakeThesisPlotDir(subdir = ""):
     return os.path.join(plotdir, subdir)
 
 
-def PanelCanvas(name, n_xbins, n_ybins, x_size=2000, y_size=1500, legend_shift = 0):
+def PanelCanvas(name, n_xbins, n_ybins, x_size=2000, y_size=1500, legend_shift=0):
     """name is the name for the canvas
     title is the title for the canvas
     n_xbins and n_ybins are number of x and y bins of each 2D hist
@@ -514,13 +537,13 @@ def PanelCanvas(name, n_xbins, n_ybins, x_size=2000, y_size=1500, legend_shift =
     #     grid_y = int(n_ybins/(grid_x - 1))
     #     print("I'm doing it mr krabs")
 
-    grid_x = int(math.sqrt(n_ybins)+1)
-    grid_y = int(n_ybins/(grid_x-1))
+    grid_x = int(math.sqrt(n_ybins) + 1)
+    grid_y = int(n_ybins / (grid_x - 1))
 
-    if grid_x*grid_y-(n_ybins-legend_shift) == grid_x:
-        grid_y-=1
-    if grid_x * grid_y == (n_ybins-legend_shift):
-        grid_x+=1
+    if grid_x * grid_y - (n_ybins - legend_shift) == grid_x:
+        grid_y -= 1
+    if grid_x * grid_y == (n_ybins - legend_shift):
+        grid_x += 1
         print("I'm doing it mr krabs")
 
     # if n_ybins == 15:
@@ -529,10 +552,19 @@ def PanelCanvas(name, n_xbins, n_ybins, x_size=2000, y_size=1500, legend_shift =
     if math.floor(math.sqrt(n_ybins)) == math.sqrt(n_ybins):
         grid_x = int(math.sqrt(n_ybins))
         grid_y = int(math.sqrt(n_ybins))
-    if math.floor(math.sqrt(n_ybins+1)) == math.sqrt(n_ybins+1):
-        grid_x = int(math.sqrt(n_ybins+1))
-        grid_y = int(math.sqrt(n_ybins+1))
-    print("HyperDPanelCanvas: Making a grid canvas named "+name+" with a grid of ",n_xbins,"    ",n_ybins,"    ",grid_x,"    ",grid_y)
+    if math.floor(math.sqrt(n_ybins + 1)) == math.sqrt(n_ybins + 1):
+        grid_x = int(math.sqrt(n_ybins + 1))
+        grid_y = int(math.sqrt(n_ybins + 1))
+    print(
+        "HyperDPanelCanvas: Making a grid canvas named " + name + " with a grid of ",
+        n_xbins,
+        "    ",
+        n_ybins,
+        "    ",
+        grid_x,
+        "    ",
+        grid_y,
+    )
 
     # gc2 = PlotUtils.GridCanvas(name, grid_x, grid_y, x_size, y_size)
     # gc2 = GridCanvas(name, grid_x, grid_y, x_size, y_size)
@@ -543,7 +575,7 @@ def PanelCanvas(name, n_xbins, n_ybins, x_size=2000, y_size=1500, legend_shift =
     gc2.SetLeftMargin(pad_lmarg)
     gc2.SetTopMargin(pad_tmarg)
     if do_titleonplot:
-        gc2.SetTopMargin(pad_tmarg+0.06)
+        gc2.SetTopMargin(pad_tmarg + 0.06)
 
     # if legend_shift == 0:
     #     gc2.SetRightMargin(1/grid_x)
@@ -555,19 +587,23 @@ def PanelCanvas(name, n_xbins, n_ybins, x_size=2000, y_size=1500, legend_shift =
 
     return gc2
 
+
 def CombineProjBins(projvar, i_grid_dict, i_projaxis_bins):
     bincomb_list = bincomb_dict[tmp_projvar]
     new_grid_dict = {}
-    for projbin in range(1, len(bincomb_list)+1):
-        if projbin not in new_grid_dict: new_grid_dict[projbin] = {}
+    for projbin in range(1, len(bincomb_list) + 1):
+        if projbin not in new_grid_dict:
+            new_grid_dict[projbin] = {}
         for cat in i_grid_dict[projbin]:
-            if cat not in new_grid_dict[projbin]: new_grid_dict[projbin][cat] = {}
+            if cat not in new_grid_dict[projbin]:
+                new_grid_dict[projbin][cat] = {}
             for part in i_grid_dict[projbin][cat]:
-                if cat not in new_grid_dict[projbin][cat]: new_grid_dict[projbin][cat][part] = {}
+                if cat not in new_grid_dict[projbin][cat]:
+                    new_grid_dict[projbin][cat][part] = {}
     new_projaxis_bins = []
     new_bin_index = 0
     for bincomb in bincomb_list:
-        comb_loedge = i_projaxis_bins[bincomb[0]-1]
+        comb_loedge = i_projaxis_bins[bincomb[0] - 1]
         new_projaxis_bins.append(comb_loedge)
         if bincomb == bincomb_list[-1]:
             comb_hiedge = i_projaxis_bins[bincomb[-1]]
@@ -580,13 +616,16 @@ def CombineProjBins(projvar, i_grid_dict, i_projaxis_bins):
                 if len(bincomb) == 1:
                     continue
                 for projbin in bincomb[1:]:
-                    new_grid_dict[new_bin_index][cat][part].Add(i_grid_dict[projbin][cat][part], 1.0)
+                    new_grid_dict[new_bin_index][cat][part].Add(
+                        i_grid_dict[projbin][cat][part], 1.0
+                    )
     print(i_projaxis_bins)
     print(new_projaxis_bins)
     print(i_grid_dict.keys())
     print(new_grid_dict.keys())
     # sys.exit(1)
     return new_grid_dict, new_projaxis_bins
+
 
 def MakeProjHistsPretty(proj_hist_dict):
     for projbin in proj_hist_dict:
@@ -609,7 +648,7 @@ def AddPreliminary():
 
 
 def MakeTitleOnPlot(title):
-    xpos = pad_lmarg + (1.0 - pad_lmarg - pad_rmarg)/2.
+    xpos = pad_lmarg + (1.0 - pad_lmarg - pad_rmarg) / 2.0
     ypos = 0.99
     latex = ROOT.TLatex(xpos, ypos, title)
     latex.SetNDC()
@@ -662,7 +701,7 @@ signal = ["data", "qelike", "qelike_old"]
 
 backgrounds = [cat for cat in cat_order if cat not in signal]
 # print(backgrounds)
-
+# backgrounds = ["chargedpion", "neutralpion", "other"]
 catstodo = [
     "data",
     "qelike",
@@ -684,24 +723,24 @@ catscolors = {
     # "neutralpion": ROOT.kRed - 6,
     # "multipion": ROOT.kGreen - 6,
     # "other": ROOT.kYellow - 6,
-    "qelike":       ROOT.kP10Blue,
-    "chargedpion":  ROOT.kP10Yellow,
-    "neutralpion":  ROOT.kP10Orange,
-    "multipion":    ROOT.kP10Violet,
-    "other":        ROOT.kP10Ash,
-    "other_np":     ROOT.kP10Ash,
-    "mctot":        ROOT.kP10Red,
-    0:              ROOT.kP8Red,     # total mc
-    1:              ROOT.kP8Blue,    # QE
-    2:              ROOT.kP8Orange,  # RES
-    3:              ROOT.kP8Pink,    # DIS
-    4:              ROOT.kP8Green,   # COH
-    8:              ROOT.kP8Azure,   # 2p2h
-    11:             ROOT.kP8Blue,    # "Bkg QE"
-    12:             ROOT.kP8Orange,  # "Bkg RES",
-    13:             ROOT.kP8Pink,    # "Bkg DIS",
-    14:             ROOT.kP8Green,   # "Bkg COH",
-    18:             ROOT.kP8Azure,   # "Bkg 2p2h",
+    "qelike": ROOT.kP10Blue,
+    "chargedpion": ROOT.kP10Yellow,
+    "neutralpion": ROOT.kP10Orange,
+    "multipion": ROOT.kP10Violet,
+    "other": ROOT.kP10Ash,
+    "other_np": ROOT.kP10Ash,
+    "mctot": ROOT.kP10Red,
+    0: ROOT.kP8Red,  # total mc
+    1: ROOT.kP8Blue,  # QE
+    2: ROOT.kP8Orange,  # RES
+    3: ROOT.kP8Pink,  # DIS
+    4: ROOT.kP8Green,  # COH
+    8: ROOT.kP8Azure,  # 2p2h
+    11: ROOT.kP8Blue,  # "Bkg QE"
+    12: ROOT.kP8Orange,  # "Bkg RES",
+    13: ROOT.kP8Pink,  # "Bkg DIS",
+    14: ROOT.kP8Green,  # "Bkg COH",
+    18: ROOT.kP8Azure,  # "Bkg 2p2h",
 }
 
 vars2Dtodo = []
@@ -747,6 +786,8 @@ var_short_names = {
 
 samplestodo = [
     "QElike",
+    "QElike1track",
+    "QElike2track",
     "TrackSideband",
     "BlobSideband",
     # "QElike_old"
@@ -769,7 +810,7 @@ vars_info = {
         "units": "",
         "bins": [],
     },
-    "NeutCandsvtxSphereDist" : {
+    "NeutCandsvtxSphereDist": {
         "title": "Cluster d_{vtx}",
         "shortname": "d_{vtx}",
         "shortshortname": "dvtx",
@@ -802,7 +843,7 @@ bin_pid = {
     6: "#gamma",
     7: "e^{#pm}",
     8: "#mu^{#pm}",
-    9: "Non-GENIE", # "No Top",
+    9: "Non-GENIE",  # "No Top",
     10: "Other",
 }
 bin_pid_mechname = {
@@ -820,7 +861,7 @@ bin_pid_mechname = {
     10: "other",
 }
 
-bin_pid_names = {   
+bin_pid_names = {
     "neutron": "#it{n}",
     "proton": "#it{p}",
     "pizero": "#it{#pi^{0}}",
@@ -850,15 +891,15 @@ bin_pid_colors = {
 # bin_pid_order = list([10, 7, 6, 5, 4, 3, 8, 2, 1])
 # decided to combine pi+ (4) with pi- (5)
 bin_pid_order = [
-    10, 
-    9, 
-    7, 
-    6, 
-    5, 
-    3, 
-    8, 
+    10,
+    9,
+    7,
+    6,
+    5,
+    3,
+    8,
     1,
-    2, 
+    2,
 ]
 
 part_order = [
@@ -872,8 +913,8 @@ part_order = [
 ]
 
 pid_consolidation = [
-    7, # electron
-    6, # gamma
+    7,  # electron
+    6,  # gamma
     # 5, # piminus
     # 4, # piplus
     # 3, # pizero
@@ -943,7 +984,7 @@ if not os.path.exists(outdirname):
     print(outdirname)
     os.mkdir(outdirname)
 
-if ("potscaled_combined_" in filename):
+if "potscaled_combined_" in filename:
     POTScale = 1.0
 else:
     h_pot = f.Get("POT_summary")
@@ -971,7 +1012,7 @@ scaleX = [
 if not noData:
     cat_order = list(["qelikenot", "qelike", "data"])
 else:
-    cat_order = list(["qelikenot","qelike"])
+    cat_order = list(["qelikenot", "qelike"])
 
 ROOT.gStyle.SetOptStat(0)
 # template = "%s___%s___%s___%s"
@@ -987,26 +1028,26 @@ if doold:
         # else:
         #     dotuned = False
         # data_sample_name = a_sample
-        tmp_canvas_basename = "%s"%(a_sample)
+        tmp_canvas_basename = "%s" % (a_sample)
         # tmp_canvas_basetitle = "%s %s %s"%()
-        pdf_canvas_name = "gl_"+tmp_canvas_basename+"_neuthd"
-        dummy_canvas = ROOT.TCanvas(pdf_canvas_name,pdf_canvas_name,_xsize,_ysize)
-        dummy_canvas.SetCanvasSize(_xsize,_ysize)
-        dummy_canvas.Print(os.path.join(outdirname,pdf_canvas_name+".pdf")+"[","pdf")
+        pdf_canvas_name = "gl_" + tmp_canvas_basename + "_neuthd"
+        dummy_canvas = ROOT.TCanvas(pdf_canvas_name, pdf_canvas_name, _xsize, _ysize)
+        dummy_canvas.SetCanvasSize(_xsize, _ysize)
+        dummy_canvas.Print(os.path.join(outdirname, pdf_canvas_name + ".pdf") + "[", "pdf")
         for b_var in varsHDtodo:
             if b_var not in groups[a_sample].keys():
                 continue
             noData = global_noData
-            data_var = b_var.replace("_%s"% b_var.split("_")[2], "")
+            data_var = b_var.replace("_%s" % b_var.split("_")[2], "")
             print(data_var)
             if data_var not in vars2Dtodo:
                 print("bad data_var", data_var, " skipping data for HD var ", b_var)
                 noData = True
-            
+
             if data_var not in groups[a_sample].keys() and not noData:
                 print("Couldn't find data_var. Skipping", b_var)
-                continue        
-            
+                continue
+
             # if not noData:
             #     if dotuned:
             #         data_sample_name = tunedname
@@ -1018,23 +1059,24 @@ if doold:
             #         data = groups[data_sample_name][data_var]["data"].Clone()
             #         data.SetMarkerColor(ROOT.kBlack)
             #         data.SetLineColor(ROOT.kBlack)
-            bins = GetHDBinning(f,b_var)
-            analysistype = GetHDAnalysisType(f,b_var)
+            bins = GetHDBinning(f, b_var)
+            analysistype = GetHDAnalysisType(f, b_var)
             flowadjust = 1
             new_bin_pid_order = bin_pid_order
             new_pid_consolidation = pid_consolidation
             # if sig_only:
             new_bin_pid_order = []
             for pid in bin_pid_order:
-                if pid not in pid_consolidation: new_bin_pid_order.append(pid)
+                if pid not in pid_consolidation:
+                    new_bin_pid_order.append(pid)
                 # [pid in bin_pid_order if pid not in pid_consolidation]
 
-            if analysistype in [0,1]:
+            if analysistype in [0, 1]:
                 flowadjust = 1
-            elif analysistype in [2,3]:
+            elif analysistype in [2, 3]:
                 flowadjust = -1
-                new_bin_pid_order = [pid-1 for pid in bin_pid_order]
-                new_pid_consolidation = [pid -1 for pid in pid_consolidation]
+                new_bin_pid_order = [pid - 1 for pid in bin_pid_order]
+                new_pid_consolidation = [pid - 1 for pid in pid_consolidation]
             print(analysistype)
             print(bins)
             myhyperdim = HyperDimLinearizer(bins, analysistype)
@@ -1044,18 +1086,20 @@ if doold:
             n_zbins = len(bins[2]) + flowadjust
 
             tmp_data = groups[a_sample][data_var]["data"][0].Clone()
-            h2D_dict = {"data":{"data":tmp_data}}
+            h2D_dict = {"data": {"data": tmp_data}}
 
-            for c_cat in ["qelike", "qelikenot","mctot"]:
+            for c_cat in ["qelike", "qelikenot", "mctot"]:
                 # if sig_only and c_cat is "qelikenot":
                 #     continue
                 print(c_cat)
                 # print(groups[a_sample][b_var][c_cat][0])
                 tmp_hHD = groups[a_sample][b_var][c_cat][0].Clone()
-                tmp_h2D_list = myhyperdim.Get2DHistos(tmp_hHD,IncludeSysBool)
+                tmp_h2D_list = myhyperdim.Get2DHistos(tmp_hHD, IncludeSysBool)
                 if n_zbins != len(tmp_h2D_list):
-                    print("ERROR: number of bins counted does not match those given by hyperdimlin")
-                    print("\t nz_bins %f\t len(tmp_h2D_list) %f"%(nz_bins,len(tmp_h2D_list)))
+                    print(
+                        "ERROR: number of bins counted does not match those given by hyperdimlin"
+                    )
+                    print("\t nz_bins %f\t len(tmp_h2D_list) %f" % (nz_bins, len(tmp_h2D_list)))
                     tmp_hHD.Print()
                     sys.error(1)
                 for zbin in new_bin_pid_order:
@@ -1069,7 +1113,7 @@ if doold:
                         tmp_h2D_list[10].Add(tmp_h2D_list[zbin])
                         continue
                     if zbin == 5:
-                        tmp_h2D_list[zbin].Add(tmp_h2D_list[4])                    
+                        tmp_h2D_list[zbin].Add(tmp_h2D_list[4])
                     tmp_h2D_list[zbin].SetFillColor(bin_pid_colors[zbin])
                     # tmp_h2D_list[zbin].SetLineColor(ROOT.kBlack)
                     tmp_h2D_list[zbin].SetLineColor(ROOT.TColor.GetColorDark(bin_pid_colors[zbin]))
@@ -1078,7 +1122,9 @@ if doold:
                         tmp_h2D_list[zbin].SetFillStyle(bkgfillstyle)
                     else:
                         tmp_h2D_list[zbin].SetFillStyle(1001)
-                    h2D_dict[c_cat][partname] = tmp_h2D_list[zbin].Clone("%s_%s"%(tmp_h2D_list[zbin].GetName(),partname))
+                    h2D_dict[c_cat][partname] = tmp_h2D_list[zbin].Clone(
+                        "%s_%s" % (tmp_h2D_list[zbin].GetName(), partname)
+                    )
 
             first = True
             tmp_mctot = MnvH1D()
@@ -1093,12 +1139,14 @@ if doold:
             first = True
             for part in h2D_dict["qelike"]:
                 if first:
-                    tmp_qeliketot = h2D_dict["qelike"][part].Clone(h2D_dict["qelike"][part].GetName().replace("_qelike_", "_qeliketot_"))
+                    tmp_qeliketot = h2D_dict["qelike"][part].Clone(
+                        h2D_dict["qelike"][part].GetName().replace("_qelike_", "_qeliketot_")
+                    )
                     first = False
                     continue
                 tmp_qeliketot.Add(h2D_dict["qelike"][part])
             h2D_dict["qelike"]["qeliketot"] = tmp_qeliketot.Clone()
-            
+
             for proj in ["projX", "projY"]:
                 proj_bin_range = []
                 axisvar_bins = []
@@ -1116,15 +1164,18 @@ if doold:
                     tmp_projvar = b_var.split("_")[1]
                     tmp_axisvar = b_var.split("_")[0]
                     axisvar_bins = bins[0]
-                
+
                 tmp_projvar_shortname = vars_info[tmp_projvar]["shortname"]
                 tmp_projvar_units = vars_info[tmp_projvar]["units"]
                 tmp_axisvar_shortname = vars_info[tmp_axisvar]["shortname"]
                 tmp_axisvar_units = vars_info[tmp_axisvar]["units"]
-                proj_bin_range = range(1,n_projbins_raw-1)
+                proj_bin_range = range(1, n_projbins_raw - 1)
 
-
-                plottitle = "%s: %s vs. %s"%(plottitle_base, tmp_axisvar_shortname, tmp_projvar_shortname)
+                plottitle = "%s: %s vs. %s" % (
+                    plottitle_base,
+                    tmp_axisvar_shortname,
+                    tmp_projvar_shortname,
+                )
                 plottitle_latex = MakeTitleOnPlot(plottitle)
                 tmp_grid_dict = {}
                 rangestring_dict = {}
@@ -1141,47 +1192,56 @@ if doold:
                             tmp_hist2D = h2D_dict[cat][part].Clone()
                             tmp_proj = MnvH1D()
                             if proj == "projY":
-                                tmp_proj_name ="%s_projY_%0.3d"%(tmp_hist2D.GetName().replace("hHD","h"),projbin)
+                                tmp_proj_name = "%s_projY_%0.3d" % (
+                                    tmp_hist2D.GetName().replace("hHD", "h"),
+                                    projbin,
+                                )
                                 width = tmp_hist2D.GetXaxis().GetBinWidth(projbin)
                                 tmp_proj = tmp_hist2D.ProjectionY(tmp_proj_name, projbin, projbin)
                             if proj == "projX":
-                                tmp_proj_name ="%s_projX_%0.3d"%(tmp_hist2D.GetName().replace("hHD","h"),projbin)
+                                tmp_proj_name = "%s_projX_%0.3d" % (
+                                    tmp_hist2D.GetName().replace("hHD", "h"),
+                                    projbin,
+                                )
                                 width = tmp_hist2D.GetYaxis().GetBinWidth(projbin)
                                 tmp_proj = tmp_hist2D.ProjectionX(tmp_proj_name, projbin, projbin)
-                            tmp_proj.Scale(1./width,"width")
+                            tmp_proj.Scale(1.0 / width, "width")
                             # tmp_proj.Scale(1.,"width")
                             if cat != "qelike":
                                 tmp_proj.SetFillStyle(bkgfillstyle)
-                            if data_var.split("_")[0] in scaleX and proj=="projX":
+                            if data_var.split("_")[0] in scaleX and proj == "projX":
                                 if axisvar_bins[0] == 0.0:
-                                    tmp_proj.GetXaxis().SetRangeUser(1.5,axisvar_bins[-1])
-                            if data_var.split("_")[1] in scaleX and proj=="projY":
+                                    tmp_proj.GetXaxis().SetRangeUser(1.5, axisvar_bins[-1])
+                            if data_var.split("_")[1] in scaleX and proj == "projY":
                                 if axisvar_bins[0] == 0.0:
-                                    tmp_proj.GetXaxis().SetRangeUser(1.5,axisvar_bins[-1])
+                                    tmp_proj.GetXaxis().SetRangeUser(1.5, axisvar_bins[-1])
                             tmp_grid_dict[projbin][cat][part] = tmp_proj.Clone()
                 grid_dict = {}
                 # If you're combining bins, do that, you'll need to loop over the index in grid_dict now
                 if tmp_projvar in bincomb_dict:
-                    grid_dict, projaxis_bins = CombineProjBins(tmp_projvar, tmp_grid_dict, tmp_projaxis_bins)
-                else: 
+                    grid_dict, projaxis_bins = CombineProjBins(
+                        tmp_projvar, tmp_grid_dict, tmp_projaxis_bins
+                    )
+                else:
                     grid_dict = tmp_grid_dict
                     projaxis_bins = tmp_projaxis_bins
-                
+
                 # Now setup all the text stuff
                 for projbin in grid_dict:
-                    loedge = projaxis_bins[projbin-1]
+                    loedge = projaxis_bins[projbin - 1]
                     hiedge = projaxis_bins[projbin]
 
                     range_string = "{min} < {var} < {max}".format(
-                        min = round(loedge,2), 
-                        var = "%s#lower[-0.25]{#scale[0.6]{(%s)}}"%(tmp_projvar_shortname, tmp_projvar_units), 
-                        max = round(hiedge,2)
+                        min=round(loedge, 2),
+                        var="%s#lower[-0.25]{#scale[0.6]{(%s)}}"
+                        % (tmp_projvar_shortname, tmp_projvar_units),
+                        max=round(hiedge, 2),
                     )
                     if tmp_projvar_units == "":
                         range_string = "{min} < {var} < {max}".format(
-                            min = round(loedge,2), 
-                            var = "%s"%(tmp_projvar_shortname), 
-                            max = round(hiedge,2)
+                            min=round(loedge, 2),
+                            var="%s" % (tmp_projvar_shortname),
+                            max=round(hiedge, 2),
                         )
                     rangestring_dict[projbin] = range_string
                 # This helps with setting text sizes later
@@ -1189,7 +1249,7 @@ if doold:
                 for key in rangestring_dict:
                     string = rangestring_dict[key]
                     length = 0
-                    substr = string.split( "<")
+                    substr = string.split("<")
                     length += len(substr[0])
                     length += len(substr[2])
                     length += len(vars_info[tmp_projvar]["shortshortname"])
@@ -1198,20 +1258,21 @@ if doold:
                         longest_string_length = length
 
                 # Area normalize the panes if you need to
-                if do_data: # and do_panelareanorm and (not sig_only):
+                if do_data:  # and do_panelareanorm and (not sig_only):
                     for projbin in grid_dict:
                         tmp_data = grid_dict[projbin]["data"]["data"].Clone()
                         tmp_mctot = grid_dict[projbin]["mctot"]["mctot"].Clone()
                         data_area = tmp_data.Integral(1, tmp_data.GetNbinsX())
                         mctot_area = tmp_mctot.Integral(1, tmp_mctot.GetNbinsX())
-                        print("\tdata_area: %02f\tmctot_area: %02f"%(data_area, mctot_area))
+                        print("\tdata_area: %02f\tmctot_area: %02f" % (data_area, mctot_area))
                         mc_areascale = 1.0
-                        if mctot_area!=0.0:
-                            mc_areascale = data_area/mctot_area
+                        if mctot_area != 0.0:
+                            mc_areascale = data_area / mctot_area
                         grid_dict[projbin]["mctot"]["mctot"].Clone()
                         for cat in grid_dict[projbin]:
                             # print(cat)
-                            if cat in ["data"]: continue
+                            if cat in ["data"]:
+                                continue
                             for part in grid_dict[projbin][cat]:
                                 # print("\t",part)
                                 grid_dict[projbin][cat][part].Scale(mc_areascale)
@@ -1219,12 +1280,29 @@ if doold:
                 global_max = 0.0
                 datamax = 0.0
                 for projbin in grid_dict:
-                    mcmax = max([grid_dict[projbin]["qelike"]["qeliketot"].GetBinContent(grid_dict[projbin]["qelike"]["qeliketot"].GetMaximumBin()) for projbin in grid_dict])
+                    mcmax = max(
+                        [
+                            grid_dict[projbin]["qelike"]["qeliketot"].GetBinContent(
+                                grid_dict[projbin]["qelike"]["qeliketot"].GetMaximumBin()
+                            )
+                            for projbin in grid_dict
+                        ]
+                    )
                     if not sig_only:
                         if do_data:
-                            datamax_list = [grid_dict[projbin]["data"]["data"].GetBinContent(grid_dict[projbin]["data"]["data"].GetMaximumBin()) for projbin in grid_dict]
+                            datamax_list = [
+                                grid_dict[projbin]["data"]["data"].GetBinContent(
+                                    grid_dict[projbin]["data"]["data"].GetMaximumBin()
+                                )
+                                for projbin in grid_dict
+                            ]
                             datamax = max(datamax_list)
-                        mcmax_list = [grid_dict[projbin]["mctot"]["mctot"].GetBinContent(grid_dict[projbin]["mctot"]["mctot"].GetMaximumBin()) for projbin in grid_dict]
+                        mcmax_list = [
+                            grid_dict[projbin]["mctot"]["mctot"].GetBinContent(
+                                grid_dict[projbin]["mctot"]["mctot"].GetMaximumBin()
+                            )
+                            for projbin in grid_dict
+                        ]
                         mcmax = max(mcmax_list)
                 global_max = max(datamax, mcmax)
                 multipliers = []
@@ -1238,56 +1316,74 @@ if doold:
                     tmp_pad_max = 0.0
                     tmp_pad_scale = 1.0
                     if do_data:
-                        tmp_datamax = grid_dict[projbin]["data"]["data"].GetBinContent(grid_dict[projbin]["data"]["data"].GetMaximumBin())
-                        tmp_mcmax = grid_dict[projbin]["mctot"]["mctot"].GetBinContent(grid_dict[projbin]["mctot"]["mctot"].GetMaximumBin())
-                        tmp_pad_max = max(tmp_datamax,tmp_mcmax)
+                        tmp_datamax = grid_dict[projbin]["data"]["data"].GetBinContent(
+                            grid_dict[projbin]["data"]["data"].GetMaximumBin()
+                        )
+                        tmp_mcmax = grid_dict[projbin]["mctot"]["mctot"].GetBinContent(
+                            grid_dict[projbin]["mctot"]["mctot"].GetMaximumBin()
+                        )
+                        tmp_pad_max = max(tmp_datamax, tmp_mcmax)
                     if sig_only:
-                        tmp_pad_max = grid_dict[projbin]["qelike"]["qeliketot"].GetBinContent(grid_dict[projbin]["qelike"]["qeliketot"].GetMaximumBin())
+                        tmp_pad_max = grid_dict[projbin]["qelike"]["qeliketot"].GetBinContent(
+                            grid_dict[projbin]["qelike"]["qeliketot"].GetMaximumBin()
+                        )
                     if tmp_pad_max == 0.0:
                         if global_max == 0.0:
                             global_max = 1.0
                         tmp_pad_max = global_max
-                    tmp_pad_scale = eval('{:.{p}g}'.format(round(global_max / tmp_pad_max), p=2))
+                    tmp_pad_scale = eval("{:.{p}g}".format(round(global_max / tmp_pad_max), p=2))
                     multipliers.append(tmp_pad_scale)
-                    multip_string = "#times {:g}".format(float('{:.{p}g}'.format(multipliers[projbin-1], p=2)))
+                    multip_string = "#times {:g}".format(
+                        float("{:.{p}g}".format(multipliers[projbin - 1], p=2))
+                    )
                     multipstring_dict[projbin] = multip_string
                     for cat in grid_dict[projbin]:
                         for part in grid_dict[projbin][cat]:
                             grid_dict[projbin][cat][part].Scale(tmp_pad_scale)
                             # grid_dict[projbin][cat][part].SetMaximum(1.2 * global_max)
-                            if data_var.split("_")[0] in scaleX and proj=="projX":
+                            if data_var.split("_")[0] in scaleX and proj == "projX":
                                 if axisvar_bins[0] == 0.0:
-                                    grid_dict[projbin][cat][part].GetXaxis().SetRangeUser(1.5,axisvar_bins[-1])
-                            if data_var.split("_")[1] in scaleX and proj=="projY":
+                                    grid_dict[projbin][cat][part].GetXaxis().SetRangeUser(
+                                        1.5, axisvar_bins[-1]
+                                    )
+                            if data_var.split("_")[1] in scaleX and proj == "projY":
                                 if axisvar_bins[0] == 0.0:
-                                    grid_dict[projbin][cat][part].GetXaxis().SetRangeUser(1.5,axisvar_bins[-1])
+                                    grid_dict[projbin][cat][part].GetXaxis().SetRangeUser(
+                                        1.5, axisvar_bins[-1]
+                                    )
                     grid_dict[projbin]["data"]["data"].SetMaximum(1.4 * global_max)
-                    grid_dict[projbin]["data"]["data"].SetMinimum(grid_dict[projbin]["data"]["data"].GetMaximum()*0.001)
+                    grid_dict[projbin]["data"]["data"].SetMinimum(
+                        grid_dict[projbin]["data"]["data"].GetMaximum() * 0.001
+                    )
                     grid_dict[projbin]["data"]["data"].GetXaxis().SetNdivisions(504)
                     grid_dict[projbin]["data"]["data"].SetMarkerStyle(data_marker_style)
                     grid_dict[projbin]["data"]["data"].SetMarkerSize(data_marker_size)
-                    if n_projbins_raw >= 13:                
+                    if n_projbins_raw >= 13:
                         grid_dict[projbin]["data"]["data"].GetYaxis().SetNdivisions(504)
                     else:
                         grid_dict[projbin]["data"]["data"].GetYaxis().SetNdivisions(505)
-                    
+
                     data_stat = grid_dict[projbin]["data"]["data"].Clone()
                     data_stat.SetMarkerSize(0)
                     data_stat.SetMarkerStyle(1)
                     grid_dict[projbin]["data"]["stat"] = data_stat
 
-                    tmp_stack = THStack("stack","")
+                    tmp_stack = THStack("stack", "")
                     tmp_cumul_stack = THStack("cumul_stack", "")
                     for cat in ["qelikenot", "qelike"]:
                         for pid in new_bin_pid_order:
                             tmp_hist = grid_dict[projbin][cat][bin_pid_mechname[pid]].Clone()
                             if cat != "qelike":
-                                if sig_only: continue
+                                if sig_only:
+                                    continue
                                 tmp_hist.SetFillStyle(bkgfillstyle)
                             tmp_stack.Add(tmp_hist)
-                            if cat != "qelike": continue
+                            if cat != "qelike":
+                                continue
                             tmp_cumul_hist = tmp_hist.Clone()
-                            tmp_cumul_hist.Divide(tmp_cumul_hist, grid_dict[projbin]["qelike"]["qeliketot"], 1.0, 1.0)
+                            tmp_cumul_hist.Divide(
+                                tmp_cumul_hist, grid_dict[projbin]["qelike"]["qeliketot"], 1.0, 1.0
+                            )
                             tmp_cumul_stack.Add(tmp_cumul_hist)
 
                             # if sig_only:
@@ -1301,19 +1397,19 @@ if doold:
                     grid_dict[projbin]["cumul_stack"] = tmp_cumul_stack
 
                     straightline = grid_dict[projbin]["data"]["data"].Clone()
-                    for ibin in range(0,straightline.GetNbinsX()+2):
-                        straightline.SetBinContent(ibin,0.5)
+                    for ibin in range(0, straightline.GetNbinsX() + 2):
+                        straightline.SetBinContent(ibin, 0.5)
                     straightline.SetFillColor(0)
                     straightline.SetLineColorAlpha(ROOT.kP8Red, 0.6)
                     straightline.SetLineStyle(7)
                     straightline.SetLineWidth(1)
                     straightline_less = straightline.Clone()
-                    for ibin in range(0,straightline_less.GetNbinsX()+2):
+                    for ibin in range(0, straightline_less.GetNbinsX() + 2):
                         straightline_less.SetBinContent(ibin, 0.6)
                     straightline_less.SetLineWidth(1)
                     grid_dict[projbin]["straightline"] = straightline.Clone()
                     grid_dict[projbin]["straightline_less"] = straightline_less.Clone()
-                
+
                 tmp_selected_pads = {}
                 if b_var in pad_selection:
                     for projbin in pad_selection[b_var]:
@@ -1321,36 +1417,40 @@ if doold:
                             tmp_selected_pads[projbin] = {}
                         tmp_selected_pads[projbin]["binrange"] = rangestring_dict[projbin]
                         tmp_selected_pads[projbin]["multip"] = multipstring_dict[projbin]
-                        tmp_selected_pads[projbin]["data"] = grid_dict[projbin]["data"]["data"].Clone()
-                        tmp_selected_pads[projbin]["stat"] = grid_dict[projbin]["data"]["stat"].Clone()
+                        tmp_selected_pads[projbin]["data"] = grid_dict[projbin]["data"][
+                            "data"
+                        ].Clone()
+                        tmp_selected_pads[projbin]["stat"] = grid_dict[projbin]["data"][
+                            "stat"
+                        ].Clone()
                         tmp_selected_pads[projbin]["stack"] = grid_dict[projbin]["stack"].Clone()
 
-                proj_nxbins = n_xbins - 2 
-                proj_nybins = n_ybins - 2 
+                proj_nxbins = n_xbins - 2
+                proj_nybins = n_ybins - 2
                 if proj == "projY":
-                    proj_nxbins = n_ybins - 2 
-                    proj_nybins = n_xbins - 2 
+                    proj_nxbins = n_ybins - 2
+                    proj_nybins = n_xbins - 2
                 proj_nybins = len(list(grid_dict))
 
-                tmp_canvas_name = "%s_%s_%s_%s"%(a_sample, b_var, data_var, proj)
-                tmp_canvas_title = "%s %s"%(data_var, proj)
-                gc2 = PanelCanvas(tmp_canvas_name, proj_nxbins,proj_nybins, _xsize, _ysize)
+                tmp_canvas_name = "%s_%s_%s_%s" % (a_sample, b_var, data_var, proj)
+                tmp_canvas_title = "%s %s" % (data_var, proj)
+                gc2 = PanelCanvas(tmp_canvas_name, proj_nxbins, proj_nybins, _xsize, _ysize)
                 # gc2.SetLeftMargin(gc2.GetLeftMargin()+0.1)
                 # gc2.SetRightMargin(gc2.GetRightMargin()+0.05)
                 # gc2.SetBottomMargin(0.1)
                 # gc2.SetFrameLineWidth(1)
                 xtitle_tail = ""
                 if tmp_axisvar_units != "":
-                    xtitle_tail+= " #lower[-0.25]{#scale[0.6]{(%s)}}"%tmp_axisvar_units
-                gc2.SetXTitle(tmp_axisvar_shortname+xtitle_tail)
+                    xtitle_tail += " #lower[-0.25]{#scale[0.6]{(%s)}}" % tmp_axisvar_units
+                gc2.SetXTitle(tmp_axisvar_shortname + xtitle_tail)
                 ytitle_tail = ""
                 if tmp_axisvar_units != "":
-                    ytitle_tail+= "/(%s)"%tmp_axisvar_units
+                    ytitle_tail += "/(%s)" % tmp_axisvar_units
                 if tmp_projvar_units != "":
-                    ytitle_tail+= "/(%s)"%tmp_projvar_units
+                    ytitle_tail += "/(%s)" % tmp_projvar_units
                 # gc2.SetYTitle("Counts%s"%ytitle_tail)
                 gc2.SetYTitle("N_{Clusters}")
-                gc2.SetTitleSize(_ysize*0.05)
+                gc2.SetTitleSize(_ysize * 0.05)
                 # gc2.SetHistTexts()
                 gc2.Draw()
 
@@ -1362,12 +1462,12 @@ if doold:
                     grid_dict[projbin]["data"]["data"].GetYaxis().SetMaxDigits(3)
                     axismini = 0.001
                     if grid_dict[projbin]["data"]["data"].GetMaximum() < 1:
-                        axismini = grid_dict[projbin]["data"]["data"].GetMaximum()*0.001
+                        axismini = grid_dict[projbin]["data"]["data"].GetMaximum() * 0.001
                     grid_dict[projbin]["data"]["data"].SetMinimum(axismini)
                     grid_dict[projbin]["data"]["data"].Draw("AXIS")
-                    if data_var.split("_")[0] in scaleX and proj=="projX":
+                    if data_var.split("_")[0] in scaleX and proj == "projX":
                         pad.SetLogx()
-                    if data_var.split("_")[1] in scaleX and proj=="projY":
+                    if data_var.split("_")[1] in scaleX and proj == "projY":
                         pad.SetLogx()
 
                 for projbin in grid_dict:
@@ -1386,32 +1486,41 @@ if doold:
                     multip_latex.SetNDC()
                     multip_latex.SetTextFont(52)
                     multip_latex.SetTextSize(0.028)
-                    multip_latex.DrawLatex((1.-(pad.GetRightMargin())-0.01),(1.-(pad.GetTopMargin())-0.05),multipstring_dict[projbin])
+                    multip_latex.DrawLatex(
+                        (1.0 - (pad.GetRightMargin()) - 0.01),
+                        (1.0 - (pad.GetTopMargin()) - 0.05),
+                        multipstring_dict[projbin],
+                    )
                     if projbin == 1:
                         textsize = 0.0282
                         padwidth = 1 - pad.GetLeftMargin() - pad.GetRightMargin()
-                        tmp_textsize = (padwidth-0.02)/(longest_string_length*0.35)
-                        if tmp_textsize < textsize: textsize = tmp_textsize
+                        tmp_textsize = (padwidth - 0.02) / (longest_string_length * 0.35)
+                        if tmp_textsize < textsize:
+                            textsize = tmp_textsize
                         padheight = 1 - pad.GetTopMargin() - pad.GetBottomMargin()
-                        aspect_ratio = padwidth/padheight
+                        aspect_ratio = padwidth / padheight
 
                     binrange_latex = ROOT.TLatex()
-                    binrange_latex.SetTextAlign(33) # top right
+                    binrange_latex.SetTextAlign(33)  # top right
                     binrange_latex.SetNDC()
                     binrange_latex.SetTextFont(42)
                     binrange_latex.SetTextSize(textsize)
-                    binrange_latex.DrawLatex((1.-(pad.GetRightMargin())-0.01),(1.-(pad.GetTopMargin())-0.01),rangestring_dict[projbin])
+                    binrange_latex.DrawLatex(
+                        (1.0 - (pad.GetRightMargin()) - 0.01),
+                        (1.0 - (pad.GetTopMargin()) - 0.01),
+                        rangestring_dict[projbin],
+                    )
                     pad.Modified()
                     pad.Update()
                     # ROOT.gPad.RedrawAxis()
-                pad = gc2.cd(n_projbins_raw-1)
+                pad = gc2.cd(n_projbins_raw - 1)
                 pad.Draw()
 
                 padwidth = 1 - pad.GetLeftMargin() - pad.GetRightMargin()
                 padheight = 1 - pad.GetTopMargin() - pad.GetBottomMargin()
 
                 latex_x = 1.0 - gc2.GetRightMargin() - 0.01
-                latex_y = (1.-(pad.GetTopMargin())) - 0.17*padheight
+                latex_y = (1.0 - (pad.GetTopMargin())) - 0.17 * padheight
 
                 # prelim = AddPreliminary()
                 # prelim.SetTextAlign(31)
@@ -1424,8 +1533,8 @@ if doold:
                 prelim1.SetTextSize(0.04)
                 prelim2.SetTextSize(0.04)
                 prelim1.DrawLatex(latex_x, latex_y, prelim_string1)
-                prelim2.DrawLatex(latex_x, latex_y-0.04, prelim_string2)
-                
+                prelim2.DrawLatex(latex_x, latex_y - 0.04, prelim_string2)
+
                 areanorm_latex = ROOT.TLatex()
                 areanorm_latex.SetTextColor(ROOT.kBlack)
                 areanorm_latex.SetNDC()
@@ -1437,10 +1546,10 @@ if doold:
 
                 if do_legendonplot:
                     padwidth = 1 - pad.GetLeftMargin() - pad.GetRightMargin()
-                    x1 = pad.GetLeftMargin()+padwidth/20.0
-                    y1 = 1.-(pad.GetTopMargin())-0.01
-                    x2 = 1 - pad.GetRightMargin() + padwidth/20
-                    y2 = pad.GetBottomMargin()+0.01
+                    x1 = pad.GetLeftMargin() + padwidth / 20.0
+                    y1 = 1.0 - (pad.GetTopMargin()) - 0.01
+                    x2 = 1 - pad.GetRightMargin() + padwidth / 20
+                    y2 = pad.GetBottomMargin() + 0.01
 
                     leg = TLegend(x1, y1, x2, y2)
                     leg.SetBorderSize(0)
@@ -1454,12 +1563,15 @@ if doold:
                     if not sig_only:
                         leg.AddEntry(0, "", "")
                     for part in reversed(list(grid_dict[1]["qelike"])):
-                        if part == "qeliketot": continue
+                        if part == "qeliketot":
+                            continue
                         leg.AddEntry(grid_dict[1]["qelike"][part], bin_pid_names[part], "fl")
-                        if sig_only: 
+                        if sig_only:
                             # leg.SetNColumns(1)
                             continue
-                        leg.AddEntry(grid_dict[1]["qelikenot"][part], "Bkg "+bin_pid_names[part], "fl")
+                        leg.AddEntry(
+                            grid_dict[1]["qelikenot"][part], "Bkg " + bin_pid_names[part], "fl"
+                        )
                     leg.Draw()
                 pad.Modified()
 
@@ -1467,7 +1579,10 @@ if doold:
                     plottitle_latex.Draw()
                 gc2.SetHistTexts()
                 gc2.Draw()
-                gc2.Print(os.path.join(outdirname,pdf_canvas_name+".pdf"),"Title:%s %s"%(tmp_canvas_title," Final States"))
+                gc2.Print(
+                    os.path.join(outdirname, pdf_canvas_name + ".pdf"),
+                    "Title:%s %s" % (tmp_canvas_title, " Final States"),
+                )
                 gc2.ResetPads()
                 gc2.Modified()
                 gc2.Update()
@@ -1477,7 +1592,7 @@ if doold:
                 # if sig_only:
                 #     ytitle_tail = "Signal"
                 ytitle_tail = "Total Signal"
-                gc2.SetYTitle("Fraction to %s"%ytitle_tail)
+                gc2.SetYTitle("Fraction to %s" % ytitle_tail)
 
                 gc2.Draw()
 
@@ -1498,11 +1613,11 @@ if doold:
                     grid_dict[projbin]["straightline"].Draw("HIST ][ same")
                     grid_dict[projbin]["straightline_less"].Draw("HIST ][ same")
                     grid_dict[projbin]["data"]["data"].Draw("AXIS same")
-                
-                    if data_var.split("_")[0] in scaleX and proj=="projX":
+
+                    if data_var.split("_")[0] in scaleX and proj == "projX":
                         pad.SetLogx()
-                    if data_var.split("_")[1] in scaleX and proj=="projY":
-                        pad.SetLogx()         
+                    if data_var.split("_")[1] in scaleX and proj == "projY":
+                        pad.SetLogx()
 
                     # multip_string = "#times {:g}".format(float('{:.{p}g}'.format(multipliers[projbin-1], p=2)))
                     # multip_latex = ROOT.TLatex()
@@ -1513,44 +1628,51 @@ if doold:
                     # multip_latex.DrawLatex((1.-(pad.GetRightMargin())-0.01),(1.-(pad.GetTopMargin())-0.045),multip_string)
 
                     binrange_latex = ROOT.TLatex()
-                    binrange_latex.SetTextAlign(33) # top right
+                    binrange_latex.SetTextAlign(33)  # top right
                     binrange_latex.SetNDC()
                     binrange_latex.SetTextFont(42)
                     binrange_latex.SetTextSize(textsize)
-                    binrange_latex.DrawLatex((1.-(pad.GetRightMargin())-0.01),(1.-(pad.GetTopMargin())-0.01),rangestring_dict[projbin])
+                    binrange_latex.DrawLatex(
+                        (1.0 - (pad.GetRightMargin()) - 0.01),
+                        (1.0 - (pad.GetTopMargin()) - 0.01),
+                        rangestring_dict[projbin],
+                    )
                     pad.Modified()
                     pad.Update()
                     # ROOT.gPad.RedrawAxis()
-                pad = gc2.cd(n_projbins_raw-1)
+                pad = gc2.cd(n_projbins_raw - 1)
                 pad.Draw()
                 # prelim.DrawLatex(latex_x, latex_y, prelim_string)
                 prelim1.DrawLatex(latex_x, latex_y, prelim_string1)
-                prelim2.DrawLatex(latex_x, latex_y-0.04, prelim_string2)
+                prelim2.DrawLatex(latex_x, latex_y - 0.04, prelim_string2)
 
                 if do_titleonplot:
                     plottitle_latex.Draw()
 
                 if do_legendonplot:
                     legpadwidth = 1 - pad.GetLeftMargin() - pad.GetRightMargin()
-                    x1 = pad.GetLeftMargin()+legpadwidth/20.0
-                    y1 = 1.-(pad.GetTopMargin())-0.01
-                    x2 = 1 - pad.GetRightMargin() + legpadwidth/20
-                    y2 = pad.GetBottomMargin()+0.01
+                    x1 = pad.GetLeftMargin() + legpadwidth / 20.0
+                    y1 = 1.0 - (pad.GetTopMargin()) - 0.01
+                    x2 = 1 - pad.GetRightMargin() + legpadwidth / 20
+                    y2 = pad.GetBottomMargin() + 0.01
 
                     leg = TLegend(x1, y1, x2, y2)
                     leg.SetBorderSize(0)
                     leg.SetFillColor(-1)
                     leg.SetFillStyle(0)
-                    leg.SetTextSize(round(legendfontsize/3))
+                    leg.SetTextSize(round(legendfontsize / 3))
                     leg.SetNColumns(2)
 
                     for part in reversed(list(grid_dict[1]["qelike"])):
-                        if part == "qeliketot": continue
+                        if part == "qeliketot":
+                            continue
                         leg.AddEntry(grid_dict[1]["qelike"][part], bin_pid_names[part], "fl")
-                        if sig_only: 
+                        if sig_only:
                             # leg.SetNColumns(1)
                             continue
-                        leg.AddEntry(grid_dict[1]["qelikenot"][part], "Bkg "+bin_pid_names[part], "fl")
+                        leg.AddEntry(
+                            grid_dict[1]["qelikenot"][part], "Bkg " + bin_pid_names[part], "fl"
+                        )
                     leg.Draw()
                 pad.Modified()
                 pad.Update()
@@ -1558,7 +1680,10 @@ if doold:
                 gc2.cd()
                 gc2.SetHistTexts()
                 gc2.Draw()
-                gc2.Print(os.path.join(outdirname,pdf_canvas_name+".pdf"),"Title:%s %s"%(tmp_canvas_title," TOTAL FRACTION Final States"))
+                gc2.Print(
+                    os.path.join(outdirname, pdf_canvas_name + ".pdf"),
+                    "Title:%s %s" % (tmp_canvas_title, " TOTAL FRACTION Final States"),
+                )
                 gc2.cd()
                 gc2.ResetPads()
                 gc2.Modified()
@@ -1566,16 +1691,18 @@ if doold:
                 # gc2.Clear()
                 # del gc2
                 # gc2.cd()
-                if b_var in pad_selection and tmp_axisvar!= "NeutCandsEdep":
+                if b_var in pad_selection and tmp_axisvar != "NeutCandsEdep":
                     # aspect_ratio = padwidth/padheight
                     # tmp_xsize = _xsize
                     # tmp_ysize = round(_xsize/aspect_ratio)
-                    tmp_xsize = 500 #round(_ysize*aspect_ratio)
-                    tmp_ysize = round(500/aspect_ratio)
-                    print(aspect_ratio,tmp_xsize, tmp_ysize)
+                    tmp_xsize = 500  # round(_ysize*aspect_ratio)
+                    tmp_ysize = round(500 / aspect_ratio)
+                    print(aspect_ratio, tmp_xsize, tmp_ysize)
                     # sys.exit(1)
                     # tmp_selected_canvas = ROOT.TCanvas(tmp_canvas_name+"_selectedpads", "Selected Pad", _xsize, _ysize)
-                    tmp_selected_canvas = ROOT.TCanvas(tmp_canvas_name+"_selectedpads", "Selected Pad", tmp_xsize, tmp_ysize)
+                    tmp_selected_canvas = ROOT.TCanvas(
+                        tmp_canvas_name + "_selectedpads", "Selected Pad", tmp_xsize, tmp_ysize
+                    )
                     tmp_selected_canvas.SetBottomMargin(0.28)
                     tmp_selected_canvas.SetTopMargin(0.03)
                     # tmp_selected_canvas.SetBottomMargin()
@@ -1588,10 +1715,10 @@ if doold:
                     # continue
                     # tmp_selected_canvas.cd()
                     tmp_selected_canvas.Draw()
-                    if data_var.split("_")[0] in scaleX and proj=="projX":
+                    if data_var.split("_")[0] in scaleX and proj == "projX":
                         tmp_selected_canvas.SetLogx()
-                    if data_var.split("_")[1] in scaleX and proj=="projY":
-                        tmp_selected_canvas.SetLogx()      
+                    if data_var.split("_")[1] in scaleX and proj == "projY":
+                        tmp_selected_canvas.SetLogx()
                     tmp_selected_canvas.ModifiedUpdate()
                     tmp_selected_canvas.Draw()
                     for projbin in tmp_selected_pads:
@@ -1606,14 +1733,16 @@ if doold:
                         tmp_selected_pads[projbin]["data"].GetYaxis().SetMaxDigits(3)
                         tmp_selected_pads[projbin]["data"].GetYaxis().SetLabelSize(0.05)
                         tmp_selected_pads[projbin]["data"].GetXaxis().SetLabelSize(0.05)
-                        tmp_selected_pads[projbin]["data"].GetXaxis().SetTitle(tmp_axisvar_shortname+xtitle_tail)
+                        tmp_selected_pads[projbin]["data"].GetXaxis().SetTitle(
+                            tmp_axisvar_shortname + xtitle_tail
+                        )
                         tmp_selected_pads[projbin]["data"].GetXaxis().SetTitleSize(0.07)
                         tmp_selected_pads[projbin]["data"].GetXaxis().SetTitleOffset(0.8)
                         tmp_selected_pads[projbin]["data"].GetXaxis().CenterTitle()
                         # tmp_selected_pads[projbin]["data"].GetXaxis().SetLabelSize(0.2)
                         axismini = 0.0001
                         if tmp_selected_pads[projbin]["data"].GetMaximum() < 1:
-                            axismini = tmp_selected_pads[projbin]["data"].GetMaximum()*0.001
+                            axismini = tmp_selected_pads[projbin]["data"].GetMaximum() * 0.001
                         tmp_selected_pads[projbin]["data"].SetMinimum(axismini)
                         tmp_selected_pads[projbin]["data"].Draw("AXIS")
                         tmp_selected_pads[projbin]["stack"].Draw("HIST ][ SAME")
@@ -1621,19 +1750,20 @@ if doold:
                             tmp_selected_pads[projbin]["data"].DrawCopy("E1 X0 SAME")
                             tmp_selected_pads[projbin]["stat"].DrawCopy("E1 X0 SAME")
                         tmp_selected_pads[projbin]["data"].Draw("AXIS same")
-                        xpos = (1.-(tmp_selected_canvas.GetRightMargin())-0.01)
-                        ypos = (1.-(tmp_selected_canvas.GetTopMargin())-0.01)
-                        multip_latex = ROOT.TLatex(xpos,ypos-0.037,multipstring_dict[projbin])
+                        xpos = 1.0 - (tmp_selected_canvas.GetRightMargin()) - 0.01
+                        ypos = 1.0 - (tmp_selected_canvas.GetTopMargin()) - 0.01
+                        multip_latex = ROOT.TLatex(xpos, ypos - 0.037, multipstring_dict[projbin])
                         multip_latex.SetTextAlign(32)
                         multip_latex.SetNDC()
                         multip_latex.SetTextFont(52)
                         multip_latex.SetTextSize(0.030)
                         multip_latex.Draw()
                         textsize = 0.025
-                        tmp_textsize = (padwidth-0.02)/(longest_string_length*0.35)
-                        if tmp_textsize < textsize: textsize = tmp_textsize
-                        binrange_latex = ROOT.TLatex(xpos,ypos,rangestring_dict[projbin])
-                        binrange_latex.SetTextAlign(33) # top right
+                        tmp_textsize = (padwidth - 0.02) / (longest_string_length * 0.35)
+                        if tmp_textsize < textsize:
+                            textsize = tmp_textsize
+                        binrange_latex = ROOT.TLatex(xpos, ypos, rangestring_dict[projbin])
+                        binrange_latex.SetTextAlign(33)  # top right
                         binrange_latex.SetNDC()
                         binrange_latex.SetTextFont(42)
                         binrange_latex.SetTextSize(0.028)
@@ -1641,7 +1771,11 @@ if doold:
                         # tmp_selected_canvas.cd()
                         tmp_selected_canvas.Modified()
                         tmp_selected_canvas.Update()
-                        tmp_selected_canvas.Print(os.path.join(outdirname,pdf_canvas_name+".pdf"),"Title:%s %s selected pad projbin%d"%(tmp_canvas_title,data_var,projbin))
+                        tmp_selected_canvas.Print(
+                            os.path.join(outdirname, pdf_canvas_name + ".pdf"),
+                            "Title:%s %s selected pad projbin%d"
+                            % (tmp_canvas_title, data_var, projbin),
+                        )
 
                         tmp_selected_canvas.Clear()
                 # if b_var in pad_selection and tmp_axisvar!= "NeutCandsEdep":
@@ -1695,16 +1829,16 @@ if doold:
                 #         tmp_selected_canvas.Update()
                 #         tmp_selected_canvas.Print(os.path.join(outdirname,pdf_canvas_name+".pdf"),"Title:%s %s selected pad projbin%d"%(tmp_canvas_title,data_var,projbin))
 
-                        # tmp_selected_canvas.Clear()
+                # tmp_selected_canvas.Clear()
                 if not do_legendonplot:
                     # leg_canvas = ROOT.TCanvas(tmp_canvas_name+"_legend", "Legend", _xsize,_ysize)
-                    leg_canvas = ROOT.TCanvas(tmp_canvas_name+"_legend", "Legend", 500,500)
-                    leg_canvas.SetTopMargin(0.)
-                    leg_canvas.SetBottomMargin(0.)
-                    leg_canvas.SetRightMargin(0.)
-                    leg_canvas.SetLeftMargin(0.)
+                    leg_canvas = ROOT.TCanvas(tmp_canvas_name + "_legend", "Legend", 500, 500)
+                    leg_canvas.SetTopMargin(0.0)
+                    leg_canvas.SetBottomMargin(0.0)
+                    leg_canvas.SetRightMargin(0.0)
+                    leg_canvas.SetLeftMargin(0.0)
                     # leg = TLegend(0.2, 0.2, 0.8, 0.8)
-                    leg = TLegend(0., 0., 1., 1.)
+                    leg = TLegend(0.0, 0.0, 1.0, 1.0)
                     leg.SetBorderSize(0)
                     leg.SetFillColor(-1)
                     leg.SetFillStyle(0)
@@ -1716,19 +1850,25 @@ if doold:
                     if not sig_only:
                         leg.AddEntry(0, "", "")
                     for part in reversed(list(grid_dict[1]["qelike"])):
-                        if part == "qeliketot": continue
+                        if part == "qeliketot":
+                            continue
                         leg.AddEntry(grid_dict[1]["qelike"][part], bin_pid_names[part], "fl")
-                        if sig_only: 
+                        if sig_only:
                             # leg.SetNColumns(1)
                             continue
                         grid_dict[1]["qelikenot"][part].SetFillStyle(bkgfillstyle)
-                        leg.AddEntry(grid_dict[1]["qelikenot"][part], "Bkg "+bin_pid_names[part], "fl")
+                        leg.AddEntry(
+                            grid_dict[1]["qelikenot"][part], "Bkg " + bin_pid_names[part], "fl"
+                        )
 
                     leg.Draw()
                     leg_canvas.cd()
                     leg_canvas.Modified()
                     leg_canvas.Update()
-                    leg_canvas.Print(os.path.join(outdirname,pdf_canvas_name+".pdf"),"Title:%s %s"%(tmp_canvas_title," Legend"))
+                    leg_canvas.Print(
+                        os.path.join(outdirname, pdf_canvas_name + ".pdf"),
+                        "Title:%s %s" % (tmp_canvas_title, " Legend"),
+                    )
                     leg_canvas.Modified()
                     leg_canvas.Update()
 
@@ -1888,13 +2028,13 @@ if doold:
             # ratiocanvas.Print(os.path.join(outdirname, canvas_name + ".png"))
 
             # del ratiocanvas
-        dummy_canvas.Print(os.path.join(outdirname,pdf_canvas_name+".pdf")+"]","pdf")
+        dummy_canvas.Print(os.path.join(outdirname, pdf_canvas_name + ".pdf") + "]", "pdf")
 
 bin_pid_particle = {
     1: "neutron",
     2: "proton",
     3: "pizero",
-    4: "piplus", # decided to combine pi+ (4) with pi- (5)
+    4: "piplus",  # decided to combine pi+ (4) with pi- (5)
     5: "piminus",
     # 4: "#pi^{#pm}",
     # 5: "#pi^{#pm}",
@@ -1904,7 +2044,7 @@ bin_pid_particle = {
     9: "notop",
     10: "other",
 }
-particle_names = {   
+particle_names = {
     "neutron": "#it{n}",
     "proton": "#it{p}",
     "pizero": "#it{#pi^{0}}",
@@ -1918,19 +2058,21 @@ particle_names = {
     "other": "Other",
 }
 
-plotsubdir = os.path.join("plots","blobs")
+plotsubdir = os.path.join("plots", "blobs")
 thesisplotdir = MakeThesisPlotDir(plotsubdir)
 
 groups = GetHistDict(f, -1)
 for a_hist in groups:
-    if a_hist in ["h2D", "hHD"]: continue
+    if a_hist in ["h2D", "hHD"]:
+        continue
     for b_sample in groups[a_hist]:
         for c_var in groups[a_hist][b_sample]:
-            print("looking at %s %s %s"%(a_hist, b_sample, c_var))
-            if "NeutCandsTopMCPID" in c_var: continue
+            print("looking at %s %s %s" % (a_hist, b_sample, c_var))
+            if "NeutCandsTopMCPID" in c_var:
+                continue
             pidvarname = c_var + "_NeutCandsTopMCPID"
             if pidvarname not in groups["h2D"][b_sample]:
-                print("Couldn't find the mcpid to match hist %s. Skipping..."%c_var)
+                print("Couldn't find the mcpid to match hist %s. Skipping..." % c_var)
                 continue
             if "mctot" not in gorups["h2D"][b_sample][pidvarname]:
                 continue
@@ -1938,7 +2080,7 @@ for a_hist in groups:
                 continue
 
             data = groups[a_hist][b_sample][c_var]["data"].Clone()
-            data.Scale(1.0,"width")
+            data.Scale(1.0, "width")
 
             pid2d_mctot = groups["h2D"][b_sample][pidvarname]["mctot"].Clone()
             pid2d_sig = groups["h2D"][b_sample][pidvarname]["qelike"].Clone()
@@ -1946,18 +2088,24 @@ for a_hist in groups:
 
             pid_sig_histdict = {}
             pid_bkg_histdict = {}
-            for i in range(1,11):
+            for i in range(1, 11):
                 color = bin_pid_colors[i]
-                tmp_sig_projname = "%s_%s"%(pid2d_sig.GetName().replace("h2D", "h"), bin_pid_particle[i]) 
+                tmp_sig_projname = "%s_%s" % (
+                    pid2d_sig.GetName().replace("h2D", "h"),
+                    bin_pid_particle[i],
+                )
                 tmp_h_pid_sig = pid2d_sig.ProjectionX(tmp_sig_projname, i, i)
-                tmp_h_pid_sig.Scale(1., "width")
+                tmp_h_pid_sig.Scale(1.0, "width")
                 tmp_h_pid_sig.SetFillColor(color)
                 tmp_h_pid_sig.SetLineColor(ROOT.TColor.GetColorDark(color))
                 pid_sig_histdict[bin_pid_particle[i]] = tmp_h_pid_sig
 
-                tmp_bkg_projname = "%s_%s"%(pid2d_bkg.GetName().replace("h2D", "h"), bin_pid_particle[i]) 
+                tmp_bkg_projname = "%s_%s" % (
+                    pid2d_bkg.GetName().replace("h2D", "h"),
+                    bin_pid_particle[i],
+                )
                 tmp_h_pid_bkg = pid2d_bkg.ProjectionX(tmp_bkg_projname, i, i)
-                tmp_h_pid_bkg.Scale(1., "width")
+                tmp_h_pid_bkg.Scale(1.0, "width")
                 tmp_h_pid_bkg.SetFillColor(color)
                 tmp_h_pid_bkg.SetLineColor(ROOT.TColor.GetColorDark(color))
                 tmp_h_pid_bkg.SetFillStyle(3224)
@@ -1967,7 +2115,9 @@ for a_hist in groups:
                 "proton": pid_sig_histdict["proton"].Clone(),
                 "neutron": pid_sig_histdict["neutron"].Clone(),
                 "muon": pid_sig_histdict["muon"].Clone(),
-                "pipm": pid_sig_histdict["piplus"].Clone(pid_sig_histdict["piplus"].GetName().replace("piplus","pipm")),
+                "pipm": pid_sig_histdict["piplus"].Clone(
+                    pid_sig_histdict["piplus"].GetName().replace("piplus", "pipm")
+                ),
                 "pizero": pid_sig_histdict["pizero"].Clone(),
                 "notop": pid_sig_histdict["notop"].Clone(),
                 "other": pid_sig_histdict["other"].Clone(),
@@ -1977,34 +2127,36 @@ for a_hist in groups:
                 "proton": pid_bkg_histdict["proton"].Clone(),
                 "neutron": pid_bkg_histdict["neutron"].Clone(),
                 "muon": pid_bkg_histdict["muon"].Clone(),
-                "pipm": pid_bkg_histdict["piplus"].Clone(pid_bkg_histdict["piplus"].GetName().replace("piplus","pipm")),
+                "pipm": pid_bkg_histdict["piplus"].Clone(
+                    pid_bkg_histdict["piplus"].GetName().replace("piplus", "pipm")
+                ),
                 "pizero": pid_bkg_histdict["pizero"].Clone(),
                 "notop": pid_bkg_histdict["notop"].Clone(),
                 "other": pid_bkg_histdict["other"].Clone(),
             }
             plot_histdict_bkg["pipm"].Add(pid_bkg_histdict["piminus"])
             for part in pid_sig_histdict:
-                if part in ["pipm", "piminus", "piplus","proton","pizero", "other","notop"]:
+                if part in ["pipm", "piminus", "piplus", "proton", "pizero", "other", "notop"]:
                     continue
                 plot_histdict_sig["other"].Add(pid_sig_histdict[part])
                 plot_histdict_bkg["other"].Add(pid_bkg_histdict[part])
 
-            stack = THStack("stack_%s%s%s"%(a_hist,b_sample,c_var),"Blobs")
+            stack = THStack("stack_%s%s%s" % (a_hist, b_sample, c_var), "Blobs")
             for part in reversed(list(plot_histdict_bkg)):
                 stack.Add(plot_histdict_bkg[part])
             for part in reversed(list(plot_histdict_sig)):
                 stack.Add(plot_histdict_sig[part])
 
-            leg = ROOT.TLegend(0.7,0.6,0.9,0.9)
+            leg = ROOT.TLegend(0.7, 0.6, 0.9, 0.9)
             leg.SetFillColor(-1)
             leg.SetFillStyle(0)
             leg.SetBorderSize(0)
             leg.AddEntry(data, "Data", "pe")
-            leg.AddEntry(0, "","")
+            leg.AddEntry(0, "", "")
             for part in plot_histdict_sig:
                 leg.AddEntry(plot_histdict_sig[part], particle_names[part], "f")
-                leg.AddEntry(plot_histdict_bkg[part], "Bkg "+particle_names[part], "f")
-            
+                leg.AddEntry(plot_histdict_bkg[part], "Bkg " + particle_names[part], "f")
+
             data.GetXaxis().SetNdivisions(505)
             data.GetYaxis().SetNdivisions(505)
             data.GetXaxis().SetTitle(c_var)
@@ -2012,7 +2164,7 @@ for a_hist in groups:
             data.GetXaxis().CenterTitle()
             data.GetYaxis().CenterTitle()
             data.SetTitle("Blob distribution")
-            canvas_name = "canvas_%s_%s_%s"%(b_sample, c_var, tunedtag)
+            canvas_name = "canvas_%s_%s_%s" % (b_sample, c_var, tunedtag)
             canvas = ROOT.TCanvas(canvas_name)
 
             plotmax = 1.2 * max(data.GetMaximum(), stack.GetMaximum())
@@ -2026,25 +2178,28 @@ for a_hist in groups:
             data.Draw("E1 X0 same")
             data.Draw("axis same")
             leg.Draw()
-            outfilename = "blobplots1D_%s_%s_%s.pdf"%(b_sample,c_var,tunedtag)
-            canvas.Print(os.path.join(outdirname,outfilename))
+            outfilename = "blobplots1D_%s_%s_%s.pdf" % (b_sample, c_var, tunedtag)
+            canvas.Print(os.path.join(outdirname, outfilename))
             if thesisplotdir != "":
-                canvas.Print(os.path.join(thesisplotdir,outfilename))
+                canvas.Print(os.path.join(thesisplotdir, outfilename))
 
 
 print("Now doing hyperdim ones")
 for a_hist in groups:
     print("here")
-    if a_hist != "h2D": continue
+    if a_hist != "h2D":
+        continue
     for b_sample in groups[a_hist]:
         for c_var in groups[a_hist][b_sample]:
-            print("looking at %s %s %s"%(a_hist, b_sample, c_var))
-            if "NeutCandsTopMCPID" in c_var: continue
+            print("looking at %s %s %s" % (a_hist, b_sample, c_var))
+            if "NeutCandsTopMCPID" in c_var:
+                continue
             pidvarname = c_var + "_NeutCandsTopMCPID"
             if pidvarname not in groups["hHD"][b_sample]:
-                print("Couldn't find the mcpid hist to match hist %s. Skipping..."%c_var)
+                print("Couldn't find the mcpid hist to match hist %s. Skipping..." % c_var)
                 continue
-            if "mctot" not in groups["hHD"][b_sample][pidvarname]: continue
+            if "mctot" not in groups["hHD"][b_sample][pidvarname]:
+                continue
             data = groups[a_hist][b_sample][c_var]["data"].Clone()
             pidhd_mctot = groups["hHD"][b_sample][pidvarname]["mctot"].Clone()
             pidhd_sig = groups["hHD"][b_sample][pidvarname]["qelike"].Clone()
@@ -2053,15 +2208,15 @@ for a_hist in groups:
             x_var = c_var.split("_")[0]
             y_var = c_var.split("_")[1]
 
-            bins = GetHDBinning(f,pidvarname)
-            analysistype = GetHDAnalysisType(f,pidvarname)
+            bins = GetHDBinning(f, pidvarname)
+            analysistype = GetHDAnalysisType(f, pidvarname)
             flowadjust = 1
             new_bin_pid_order = bin_pid_order
-            if analysistype in [0,1]:
+            if analysistype in [0, 1]:
                 flowadjust = 1
-            elif analysistype in [2,3]:
+            elif analysistype in [2, 3]:
                 flowadjust = -1
-                new_bin_pid_order = [pid-1 for pid in bin_pid_order]
+                new_bin_pid_order = [pid - 1 for pid in bin_pid_order]
             print(analysistype)
             print(bins)
             myhyperdim = HyperDimLinearizer(bins, analysistype)
@@ -2070,13 +2225,13 @@ for a_hist in groups:
             n_ybins = len(bins[1]) + flowadjust
             n_zbins = len(bins[2]) + flowadjust
             h2D_dict = {}
-            
+
             tmp_h2D_list_dict = {
-                "mctot": myhyperdim.Get2DHistos(pidhd_mctot.Clone(),False),
-                "sig": myhyperdim.Get2DHistos(pidhd_sig.Clone(),False),
-                "bkg": myhyperdim.Get2DHistos(pidhd_bkg.Clone(),False),
+                "mctot": myhyperdim.Get2DHistos(pidhd_mctot.Clone(), False),
+                "sig": myhyperdim.Get2DHistos(pidhd_sig.Clone(), False),
+                "bkg": myhyperdim.Get2DHistos(pidhd_bkg.Clone(), False),
             }
-            
+
             hist2d_dict = {
                 "mctot": {},
                 "sig": {},
@@ -2085,9 +2240,13 @@ for a_hist in groups:
 
             for cat in hist2d_dict:
                 first_mctot = True
-                for i in range(1,11):
+                for i in range(1, 11):
                     part_name = bin_pid_particle[i]
-                    if part_name in ["piminus", "electron", "gamma",]: 
+                    if part_name in [
+                        "piminus",
+                        "electron",
+                        "gamma",
+                    ]:
                         continue
                     color = bin_pid_colors[i]
                     tmp_hist = tmp_h2D_list_dict[cat][i].Clone()
@@ -2133,14 +2292,17 @@ for a_hist in groups:
                 tmp_projvar_units = vars_info[tmp_projvar]["units"]
                 tmp_axisvar_shortname = vars_info[tmp_axisvar]["shortname"]
                 tmp_axisvar_units = vars_info[tmp_axisvar]["units"]
-                proj_bin_range = range(1,n_projbins_raw-1)
-                plottitle = "%s: %s vs. %s"%(plottitle_base, tmp_axisvar_shortname, tmp_projvar_shortname)
-                
+                proj_bin_range = range(1, n_projbins_raw - 1)
+                plottitle = "%s: %s vs. %s" % (
+                    plottitle_base,
+                    tmp_axisvar_shortname,
+                    tmp_projvar_shortname,
+                )
+
                 tmp_do_combbins = False
                 if tmp_projvar in bincomb_dict:
                     tmp_do_combbins = True
                     index_projbin = 0
-
 
                 hist_proj_dict = {}
                 cumul_proj_dict = {}
@@ -2163,9 +2325,10 @@ for a_hist in groups:
                                 else:
                                     tmp_skipprojbin = True
                                 break
-                        if tmp_skipprojbin: continue
+                        if tmp_skipprojbin:
+                            continue
                         true_projbin = index_projbin
-                                    
+
                     tmp_projbindict = {}
                     tmp_cumuldict = {}
                     for cat in hist2d_dict:
@@ -2174,52 +2337,73 @@ for a_hist in groups:
                         for part in hist2d_dict[cat]:
                             width = 1.0
                             if proj == "projY":
-                                tmp_proj_name ="%s_projY_%0.3d"%(hist2d_dict[cat][part].GetName().replace("hHD","h"),projbin)
+                                tmp_proj_name = "%s_projY_%0.3d" % (
+                                    hist2d_dict[cat][part].GetName().replace("hHD", "h"),
+                                    projbin,
+                                )
                                 width = hist2d_dict[cat][part].GetXaxis().GetBinWidth(projbin)
-                                tmp_proj = hist2d_dict[cat][part].ProjectionY(tmp_proj_name, lobin, upbin)
+                                tmp_proj = hist2d_dict[cat][part].ProjectionY(
+                                    tmp_proj_name, lobin, upbin
+                                )
                             if proj == "projX":
-                                tmp_proj_name ="%s_projX_%0.3d"%(hist2d_dict[cat][part].GetName().replace("hHD","h"),projbin)
+                                tmp_proj_name = "%s_projX_%0.3d" % (
+                                    hist2d_dict[cat][part].GetName().replace("hHD", "h"),
+                                    projbin,
+                                )
                                 width = hist2d_dict[cat][part].GetYaxis().GetBinWidth(projbin)
-                                tmp_proj = hist2d_dict[cat][part].ProjectionX(tmp_proj_name, lobin, upbin)
-                            tmp_proj.Scale(1./width, "width")
+                                tmp_proj = hist2d_dict[cat][part].ProjectionX(
+                                    tmp_proj_name, lobin, upbin
+                                )
+                            tmp_proj.Scale(1.0 / width, "width")
                             tmp_projbindict[cat][part] = tmp_proj
-                            # tmp_cumul = tmp_proj.Clone().GetCumulative(False)
-                            tmp_cumul = tmp_proj.Clone().GetCumulative()
+                            tmp_cumul = tmp_proj.Clone().GetCumulative(False)
+                            # tmp_cumul = tmp_proj.Clone().GetCumulative()
                             # tmp_proj.Print()
                             # tmp_cumul.Print()
                             tmp_cumuldict[cat][part] = tmp_cumul
-                    
+
                     # If do area scale, do that (mc to data)
                     if do_areascale:
-                        dat_area = tmp_projbindict["data"]["total"].Integral(1,tmp_projbindict["data"]["total"].GetNbinsX())
-                        mc_area = tmp_projbindict["mctot"]["total"].Integral(1,tmp_projbindict["mctot"]["total"].GetNbinsX())
+                        dat_area = tmp_projbindict["data"]["total"].Integral(
+                            1, tmp_projbindict["data"]["total"].GetNbinsX()
+                        )
+                        mc_area = tmp_projbindict["mctot"]["total"].Integral(
+                            1, tmp_projbindict["mctot"]["total"].GetNbinsX()
+                        )
                         areascale = 1.0
                         if mc_area > 0.0:
-                            mc_areascale = dat_area/mc_area
+                            mc_areascale = dat_area / mc_area
                         for cat in tmp_projbindict:
-                            if cat == "data": continue
+                            if cat == "data":
+                                continue
                             for part in tmp_projbindict[cat]:
                                 tmp_projbindict[cat][part].Scale(mc_areascale)
 
                     # Check against the global max, used to scale each panel later
-                    data_max = tmp_projbindict["data"]["total"].GetBinContent(tmp_projbindict["data"]["total"].GetMaximumBin())
-                    mc_max = tmp_projbindict["mctot"]["total"].GetBinContent(tmp_projbindict["mctot"]["total"].GetMaximumBin())
+                    data_max = tmp_projbindict["data"]["total"].GetBinContent(
+                        tmp_projbindict["data"]["total"].GetMaximumBin()
+                    )
+                    mc_max = tmp_projbindict["mctot"]["total"].GetBinContent(
+                        tmp_projbindict["mctot"]["total"].GetMaximumBin()
+                    )
                     tmp_max = max(data_max, mc_max)
-                    if tmp_max > global_max: global_max = tmp_max
+                    if tmp_max > global_max:
+                        global_max = tmp_max
 
                     # Now make the range string
-                    loedge = tmp_projaxis_bins[lobin-1]
+                    loedge = tmp_projaxis_bins[lobin - 1]
                     hiedge = tmp_projaxis_bins[upbin]
                     range_string = "{min} < {var} < {max}".format(
-                        min = round(loedge,2), 
-                        var = "%s#lower[-0.25]{#scale[0.6]{(%s)}}"%(tmp_projvar_shortname, tmp_projvar_units), 
-                        max = round(hiedge,2)
+                        min=round(loedge, 2),
+                        var="%s#lower[-0.25]{#scale[0.6]{(%s)}}"
+                        % (tmp_projvar_shortname, tmp_projvar_units),
+                        max=round(hiedge, 2),
                     )
                     if tmp_projvar_units == "":
                         range_string = "{min} < {var} < {max}".format(
-                            min = round(loedge,2), 
-                            var = "%s"%(tmp_projvar_shortname), 
-                            max = round(hiedge,2)
+                            min=round(loedge, 2),
+                            var="%s" % (tmp_projvar_shortname),
+                            max=round(hiedge, 2),
                         )
                     panel_string_dict[true_projbin] = {"range": range_string}
                     hist_proj_dict[true_projbin] = tmp_projbindict
@@ -2229,7 +2413,7 @@ for a_hist in groups:
                 for projbin in panel_string_dict:
                     string = panel_string_dict[projbin]["range"]
                     length = 0
-                    substr = string.split( "<")
+                    substr = string.split("<")
                     length += len(substr[0])
                     length += len(substr[2])
                     length += len(vars_info[tmp_projvar]["shortshortname"])
@@ -2239,75 +2423,100 @@ for a_hist in groups:
                 first_leg = True
                 leg = TLegend()
                 leg.SetNColumns(2)
-                
+
                 for projbin in hist_proj_dict:
                     tmp_pad_max = 0.0
                     tmp_pad_scale = 1.0
-                    data_max = hist_proj_dict[projbin]["data"]["total"].GetBinContent(hist_proj_dict[projbin]["data"]["total"].GetMaximumBin())
-                    mc_max = hist_proj_dict[projbin]["mctot"]["total"].GetBinContent(hist_proj_dict[projbin]["mctot"]["total"].GetMaximumBin())
+                    data_max = hist_proj_dict[projbin]["data"]["total"].GetBinContent(
+                        hist_proj_dict[projbin]["data"]["total"].GetMaximumBin()
+                    )
+                    mc_max = hist_proj_dict[projbin]["mctot"]["total"].GetBinContent(
+                        hist_proj_dict[projbin]["mctot"]["total"].GetMaximumBin()
+                    )
                     tmp_pad_max = max(data_max, mc_max)
                     if tmp_pad_max == 0.0:
                         if global_max == 0.0:
                             global_max = 1.0
                         tmp_pad_max = global_max
-                    tmp_pad_scale = eval('{:.{p}g}'.format(round(global_max / tmp_pad_max), p=2))
-                    multip_string = "#times {:g}".format(float('{:.{p}g}'.format(tmp_pad_scale, p=2)))
+                    tmp_pad_scale = eval("{:.{p}g}".format(round(global_max / tmp_pad_max), p=2))
+                    multip_string = "#times {:g}".format(
+                        float("{:.{p}g}".format(tmp_pad_scale, p=2))
+                    )
                     panel_string_dict[projbin]["multip"] = multip_string
 
                     for cat in hist_proj_dict[projbin]:
                         for part in hist_proj_dict[projbin][cat]:
                             hist_proj_dict[projbin][cat][part].Scale(tmp_pad_scale)
-                            if c_var.split("_")[0] in scaleX and proj=="projX":
+                            if c_var.split("_")[0] in scaleX and proj == "projX":
                                 if axisvar_bins[0] == 0.0:
-                                    hist_proj_dict[projbin][cat][part].GetXaxis().SetRangeUser(1.5,axisvar_bins[-1])
-                                    cumul_proj_dict[projbin][cat][part].GetXaxis().SetRangeUser(1.5,axisvar_bins[-1])
+                                    hist_proj_dict[projbin][cat][part].GetXaxis().SetRangeUser(
+                                        1.5, axisvar_bins[-1]
+                                    )
+                                    cumul_proj_dict[projbin][cat][part].GetXaxis().SetRangeUser(
+                                        1.5, axisvar_bins[-1]
+                                    )
                                 # hist_proj_dict[projbin]["data"]["total"].GetXaxis().SetLogx()
-                            if c_var.split("_")[1] in scaleX and proj=="projY":
+                            if c_var.split("_")[1] in scaleX and proj == "projY":
                                 if axisvar_bins[0] == 0.0:
-                                    hist_proj_dict[projbin][cat][part].GetXaxis().SetRangeUser(1.5,axisvar_bins[-1])                            
-                                    cumul_proj_dict[projbin][cat][part].GetXaxis().SetRangeUser(1.5,axisvar_bins[-1])                            
+                                    hist_proj_dict[projbin][cat][part].GetXaxis().SetRangeUser(
+                                        1.5, axisvar_bins[-1]
+                                    )
+                                    cumul_proj_dict[projbin][cat][part].GetXaxis().SetRangeUser(
+                                        1.5, axisvar_bins[-1]
+                                    )
                                 # hist_proj_dict[projbin]["data"]["total"].GetXaxis().SetLogx()
-                                
+
                     hist_proj_dict[projbin]["data"]["total"].SetMaximum(1.4 * global_max)
                     hist_proj_dict[projbin]["data"]["total"].SetMaximum(1.4 * global_max)
-                    hist_proj_dict[projbin]["data"]["total"].SetMinimum(hist_proj_dict[projbin]["data"]["total"].GetMaximum()*0.001)
+                    hist_proj_dict[projbin]["data"]["total"].SetMinimum(
+                        hist_proj_dict[projbin]["data"]["total"].GetMaximum() * 0.001
+                    )
                     hist_proj_dict[projbin]["data"]["total"].GetXaxis().SetNdivisions(504)
-                    pad_stack = THStack("stack%s%s%s"%(projbin,c_var,b_sample),"stack%s%s%s"%(projbin,c_var,b_sample))
+                    pad_stack = THStack(
+                        "stack%s%s%s" % (projbin, c_var, b_sample),
+                        "stack%s%s%s" % (projbin, c_var, b_sample),
+                    )
                     for cat in ["bkg", "sig"]:
                         for part in reversed(part_order):
                             pad_stack.Add(hist_proj_dict[projbin][cat][part])
-                    hist_proj_dict[projbin]["stack"] = {"total":pad_stack}
+                    hist_proj_dict[projbin]["stack"] = {"total": pad_stack}
                     if first_leg:
                         leg.AddEntry(hist_proj_dict[projbin]["data"]["total"], "Data", "pe")
                         leg.AddEntry(0, "", "")
                         for part in part_order:
-                            leg.AddEntry(hist_proj_dict[projbin]["sig"][part], bin_pid_names[part], "fl")
-                            leg.AddEntry(hist_proj_dict[projbin]["bkg"][part], "Bkg "+bin_pid_names[part], "fl")
+                            leg.AddEntry(
+                                hist_proj_dict[projbin]["sig"][part], bin_pid_names[part], "fl"
+                            )
+                            leg.AddEntry(
+                                hist_proj_dict[projbin]["bkg"][part],
+                                "Bkg " + bin_pid_names[part],
+                                "fl",
+                            )
                         first_leg = False
-                proj_nxbins = n_xbins - 2 
-                # proj_nybins = n_ybins - 2 
+                proj_nxbins = n_xbins - 2
+                # proj_nybins = n_ybins - 2
                 if proj == "projY":
-                    proj_nxbins = n_ybins - 2 
-                    # proj_nybins = n_xbins - 2 
+                    proj_nxbins = n_ybins - 2
+                    # proj_nybins = n_xbins - 2
                 proj_nybins = len(list(hist_proj_dict))
 
-                tmp_canvas_name = "%s_%s_%s"%(b_sample, c_var, proj)
-                tmp_canvas_title = "%s %s"%(c_var, proj)
-                gc2 = PanelCanvas(tmp_canvas_name, proj_nxbins,proj_nybins, _xsize, _ysize)
+                tmp_canvas_name = "%s_%s_%s" % (b_sample, c_var, proj)
+                tmp_canvas_title = "%s %s" % (c_var, proj)
+                gc2 = PanelCanvas(tmp_canvas_name, proj_nxbins, proj_nybins, _xsize, _ysize)
                 xtitle_tail = ""
                 if tmp_axisvar_units != "":
-                    xtitle_tail+= " #lower[-0.25]{#scale[0.6]{(%s)}}"%tmp_axisvar_units
-                gc2.SetXTitle(tmp_axisvar_shortname+xtitle_tail)
+                    xtitle_tail += " #lower[-0.25]{#scale[0.6]{(%s)}}" % tmp_axisvar_units
+                gc2.SetXTitle(tmp_axisvar_shortname + xtitle_tail)
                 ytitle_tail = ""
                 if tmp_axisvar_units != "":
-                    ytitle_tail+= "/(%s)"%tmp_axisvar_units
+                    ytitle_tail += "/(%s)" % tmp_axisvar_units
                 if tmp_projvar_units != "":
-                    ytitle_tail+= "/(%s)"%tmp_projvar_units
+                    ytitle_tail += "/(%s)" % tmp_projvar_units
                 # gc2.SetYTitle("Counts%s"%ytitle_tail)
                 gc2.SetYTitle("N_{Clusters}")
-                gc2.SetTitleSize(_ysize*0.05)
+                gc2.SetTitleSize(_ysize * 0.05)
                 # gc2.SetHistTexts()
-                gc2.Draw() 
+                gc2.Draw()
 
                 for projbin in hist_proj_dict:
                     pad = gc2.cd(projbin)
@@ -2326,31 +2535,40 @@ for a_hist in groups:
                     multip_latex.SetNDC()
                     multip_latex.SetTextFont(52)
                     multip_latex.SetTextSize(0.028)
-                    multip_latex.DrawLatex((1.-(pad.GetRightMargin())-0.01),(1.-(pad.GetTopMargin())-0.05),panel_string_dict[projbin]["multip"])
+                    multip_latex.DrawLatex(
+                        (1.0 - (pad.GetRightMargin()) - 0.01),
+                        (1.0 - (pad.GetTopMargin()) - 0.05),
+                        panel_string_dict[projbin]["multip"],
+                    )
                     if projbin == 1:
                         textsize = 0.0282
                         padwidth = 1 - pad.GetLeftMargin() - pad.GetRightMargin()
-                        tmp_textsize = (padwidth-0.02)/(longest_string_length*0.35)
-                        if tmp_textsize < textsize: textsize = tmp_textsize
+                        tmp_textsize = (padwidth - 0.02) / (longest_string_length * 0.35)
+                        if tmp_textsize < textsize:
+                            textsize = tmp_textsize
                         padheight = 1 - pad.GetTopMargin() - pad.GetBottomMargin()
-                        aspect_ratio = padwidth/padheight
+                        aspect_ratio = padwidth / padheight
 
                     binrange_latex = ROOT.TLatex()
-                    binrange_latex.SetTextAlign(33) # top right
+                    binrange_latex.SetTextAlign(33)  # top right
                     binrange_latex.SetNDC()
                     binrange_latex.SetTextFont(42)
                     binrange_latex.SetTextSize(textsize)
-                    binrange_latex.DrawLatex((1.-(pad.GetRightMargin())-0.01),(1.-(pad.GetTopMargin())-0.01),panel_string_dict[projbin]["range"])
+                    binrange_latex.DrawLatex(
+                        (1.0 - (pad.GetRightMargin()) - 0.01),
+                        (1.0 - (pad.GetTopMargin()) - 0.01),
+                        panel_string_dict[projbin]["range"],
+                    )
                     # pad.Modified()
                     # pad.Update()
-                pad = gc2.cd(n_projbins_raw-1)
+                pad = gc2.cd(n_projbins_raw - 1)
                 pad.Draw()
 
                 padwidth = 1 - pad.GetLeftMargin() - pad.GetRightMargin()
                 padheight = 1 - pad.GetTopMargin() - pad.GetBottomMargin()
 
                 latex_x = 1.0 - gc2.GetRightMargin() - 0.01
-                latex_y = (1.-(pad.GetTopMargin())) - 0.17*padheight
+                latex_y = (1.0 - (pad.GetTopMargin())) - 0.17 * padheight
 
                 # prelim = AddPreliminary()
                 # prelim.SetTextAlign(31)
@@ -2363,8 +2581,8 @@ for a_hist in groups:
                 prelim1.SetTextSize(0.04)
                 prelim2.SetTextSize(0.04)
                 prelim1.DrawLatex(latex_x, latex_y, prelim_string1)
-                prelim2.DrawLatex(latex_x, latex_y-0.04, prelim_string2)
-                
+                prelim2.DrawLatex(latex_x, latex_y - 0.04, prelim_string2)
+
                 areanorm_latex = ROOT.TLatex()
                 areanorm_latex.SetTextColor(ROOT.kBlack)
                 areanorm_latex.SetNDC()
@@ -2376,24 +2594,26 @@ for a_hist in groups:
                 # pad.Modified()
                 # pad.Update()
 
-                outfilename = "blobplots2D_%s_%s_%s.pdf"%(b_sample,c_var,proj)
+                outfilename = "blobplots2D_%s_%s_%s.pdf" % (b_sample, c_var, proj)
                 gc2.SetHistTexts()
                 gc2.Draw()
-                gc2.Print(os.path.join(outdirname,outfilename))
+                gc2.Print(os.path.join(outdirname, outfilename))
                 if thesisplotdir != "":
-                    gc2.Print(os.path.join(thesisplotdir,outfilename))
+                    gc2.Print(os.path.join(thesisplotdir, outfilename))
                 gc2.cd()
                 gc2.ResetPads()
                 gc2.Modified()
                 gc2.Update()
 
-                
                 for projbin in cumul_proj_dict:
                     # make sig fraction stuff
                     # cumul_proj_dict[projbin]
                     tmp_cumul_sig_sum = cumul_proj_dict[projbin]["sig"]["proton"].Clone()
                     # for part in ["neutron", "muon", "other"]:
-                    for part in ["neutron", "muon",]:
+                    for part in [
+                        "neutron",
+                        "muon",
+                    ]:
                         tmp_cumul_sig_sum.Add(cumul_proj_dict[projbin]["sig"][part])
                         # cumul_proj_dict[projbin]["sig"][part].Print()
                     tmp_cumul_sig_sum.SetLineColor(ROOT.kBlack)
@@ -2401,25 +2621,37 @@ for a_hist in groups:
                     tmp_cumul_sig_sum.GetXaxis().SetNdivisions(505)
                     tmp_cumul_sig_sum.GetYaxis().SetNdivisions(505)
 
-
                     # for part in ["proton","neutron", "muon", "other"]:
-                    for part in ["proton","neutron", "muon",]:
+                    for part in [
+                        "proton",
+                        "neutron",
+                        "muon",
+                    ]:
                         # cumul_proj_dict[projbin]["sig"][part].Divide(cumul_proj_dict[projbin]["sig"][part], tmp_cumul_sig_sum)
                         cumul_proj_dict[projbin]["sig"][part].SetFillStyle(0)
                         # if cumul_proj_dict[projbin]["sig"][part].GetEntries()>0:
                         tmp_cumul_scale = 1
-                        if cumul_proj_dict[projbin]["sig"][part].GetBinContent(cumul_proj_dict[projbin]["sig"][part].GetNbinsX()) > 0:
-                            tmp_cumul_scale = cumul_proj_dict[projbin]["sig"][part].GetBinContent(cumul_proj_dict[projbin]["sig"][part].GetNbinsX())
+                        if (
+                            cumul_proj_dict[projbin]["sig"][part].GetBinContent(
+                                cumul_proj_dict[projbin]["sig"][part].GetNbinsX()
+                            )
+                            > 0
+                        ):
+                            tmp_cumul_scale = cumul_proj_dict[projbin]["sig"][part].GetBinContent(
+                                cumul_proj_dict[projbin]["sig"][part].GetNbinsX()
+                            )
                         # if cumul_proj_dict[projbin]["sig"][part].GetBinContent(1) > 0:
                         #     tmp_cumul_scale = cumul_proj_dict[projbin]["sig"][part].GetBinContent(1)
-                        cumul_proj_dict[projbin]["sig"][part].Scale(1.0/tmp_cumul_scale)#1,cumul_proj_dict[projbin]["sig"][part].GetNbinsX()))
-                    
+                        cumul_proj_dict[projbin]["sig"][part].Scale(
+                            1.0 / tmp_cumul_scale
+                        )  # 1,cumul_proj_dict[projbin]["sig"][part].GetNbinsX()))
+
                     tmp_cumul_scale = 1
                     # if tmp_cumul_sig_sum.GetBinContent(tmp_cumul_sig_sum.GetNbinsX()) > 0.0:
                     #     tmp_cumul_scale = tmp_cumul_sig_sum.GetBinContent(tmp_cumul_sig_sum.GetNbinsX())
                     if tmp_cumul_sig_sum.GetBinContent(1) > 0.0:
                         tmp_cumul_scale = tmp_cumul_sig_sum.GetBinContent(1)
-                    tmp_cumul_sig_sum.Scale(1.0/tmp_cumul_scale)
+                    tmp_cumul_sig_sum.Scale(1.0 / tmp_cumul_scale)
                     tmp_cumul_sig_sum.SetMaximum(1.2)
                     tmp_cumul_sig_sum.SetMinimum(0.0)
                     cumul_proj_dict[projbin]["sig"]["sum"] = tmp_cumul_sig_sum.Clone()
@@ -2430,32 +2662,36 @@ for a_hist in groups:
 
                     cumul_proj_dict[projbin]["sig"]["sum"].Draw("Axis")
                     # for part in ["sum","other","muon", "neutron", "proton"]:
-                    for part in ["sum","muon", "neutron", "proton"]:
+                    for part in ["sum", "muon", "neutron", "proton"]:
                         cumul_proj_dict[projbin]["sig"][part].Draw("HIST same")
 
                     binrange_latex = ROOT.TLatex()
-                    binrange_latex.SetTextAlign(33) # top right
+                    binrange_latex.SetTextAlign(33)  # top right
                     binrange_latex.SetNDC()
                     binrange_latex.SetTextFont(42)
                     binrange_latex.SetTextSize(textsize)
-                    binrange_latex.DrawLatex((1.-(pad.GetRightMargin())-0.01),(1.-(pad.GetTopMargin())-0.01),panel_string_dict[projbin]["range"])
+                    binrange_latex.DrawLatex(
+                        (1.0 - (pad.GetRightMargin()) - 0.01),
+                        (1.0 - (pad.GetTopMargin()) - 0.01),
+                        panel_string_dict[projbin]["range"],
+                    )
 
-                outfilename = "cumul_blobplots2D_%s_%s_%s.pdf"%(b_sample,c_var,proj)
+                outfilename = "cumul_blobplots2D_%s_%s_%s.pdf" % (b_sample, c_var, proj)
                 gc2.SetHistTexts()
                 gc2.Draw()
-                gc2.Print(os.path.join(outdirname,outfilename))
+                gc2.Print(os.path.join(outdirname, outfilename))
                 if thesisplotdir != "":
-                    gc2.Print(os.path.join(thesisplotdir,outfilename))
+                    gc2.Print(os.path.join(thesisplotdir, outfilename))
                 gc2.cd()
                 gc2.ResetPads()
                 gc2.Modified()
                 gc2.Update()
 
-                leg_canvas = ROOT.TCanvas(tmp_canvas_name+"_legend", "Legend", 500,500)
-                leg_canvas.SetTopMargin(0.)
-                leg_canvas.SetBottomMargin(0.)
-                leg_canvas.SetRightMargin(0.)
-                leg_canvas.SetLeftMargin(0.)
+                leg_canvas = ROOT.TCanvas(tmp_canvas_name + "_legend", "Legend", 500, 500)
+                leg_canvas.SetTopMargin(0.0)
+                leg_canvas.SetBottomMargin(0.0)
+                leg_canvas.SetRightMargin(0.0)
+                leg_canvas.SetLeftMargin(0.0)
                 # leg = TLegend(0.2, 0.2, 0.8, 0.8)
                 # leg = TLegend(0., 0., 1., 1.)
                 # leg.SetBorderSize(0)
@@ -2471,26 +2707,22 @@ for a_hist in groups:
                 # for part in reversed(list(grid_dict[1]["qelike"])):
                 #     if part == "qeliketot": continue
                 #     leg.AddEntry(grid_dict[1]["qelike"][part], bin_pid_names[part], "fl")
-                #     if sig_only: 
+                #     if sig_only:
                 #         # leg.SetNColumns(1)
                 #         continue
                 #     grid_dict[1]["qelikenot"][part].SetFillStyle(bkgfillstyle)
                 #     leg.AddEntry(grid_dict[1]["qelikenot"][part], "Bkg "+bin_pid_names[part], "fl")
 
-
                 leg.Draw()
                 leg_canvas.cd()
                 leg_canvas.Modified()
                 leg_canvas.Update()
-                leg_outfilename = "blobplots2D_%s_%s_%s_legend.pdf"%(b_sample,c_var,proj)
-                leg_canvas.Print(os.path.join(outdirname,leg_outfilename))
+                leg_outfilename = "blobplots2D_%s_%s_%s_legend.pdf" % (b_sample, c_var, proj)
+                leg_canvas.Print(os.path.join(outdirname, leg_outfilename))
                 if thesisplotdir != "":
-                    leg_canvas.Print(os.path.join(thesisplotdir,leg_outfilename))
+                    leg_canvas.Print(os.path.join(thesisplotdir, leg_outfilename))
                 leg_canvas.Modified()
                 leg_canvas.Update()
-
-
-
 
             # pid_histdict_mctot["pipm"] = pid_histdict["piplus"].Clone("%s_%s"%(pid2d_mctot.GetName().replace("h2D", "h"), "pipm"))
             # pid_histdict_mctot["pipm"].Add(pid_histdict["piminus"])
@@ -2537,5 +2769,3 @@ for a_hist in groups:
             #     canvas2d.Print(os.path.join(thesisplotdir,plot_outfilename))
             # canvas2d.SetLogx(0)
             # canvas2d.SetLogy(0)
-
-

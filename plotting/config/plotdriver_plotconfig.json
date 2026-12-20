@@ -18,17 +18,44 @@
         //     "model": "MnvTunev2.0.1",
         //     "istuned": false
         // }
+        // {
+        //     "file": "${CCQEMAT}/allcategories_combined_potscaled_combined_FullSample_Extraction_dataandreco_June2026Fit_multipion_fullsyst100Flux_minervameCombined_MnvTunev2.0.1_AntiNu_v15_warping_grid_npi_1_tuned_analyze9.root",
+        //     "model": "MnvTunev2.0.1",
+        //     "istuned": true
+        // },
+        // {
+        //     "file": "${CCQEMAT}/allcategories_combined_potscaled_combined_FullSample_Extraction_dataandreco_June2026Fit_multipion_fullsyst100Flux_minervameCombined_MnvTunev2.0.1_AntiNu_v15_warping_grid_npi_1_untuned_analyze9.root",
+        //     "model": "MnvTunev2.0.1",
+        //     "istuned": false
+        // },
+        // {
+        //     "file": "${OUTPUTLOC}/thesis/blobstudies/trying/QElike2track/allblobs/plots2d/potscaled_combined_FullSample_Thesis_QElike2track_2dplots_allblobs_noselection_December2026_minervameCombined_MnvTunev2.0.1_AntiNu_v15_thesis_grid_blobsHD_all_1.root",
+        //     "info": {
+        //         "model": "MnvTunev2.0.1",
+        //         "istuned": "both",
+        //         "study": "blobs",
+        //         "blobinfo": {
+        //             "blobtype": "2d",
+        //             "blobsel": "noselection"
+        //         }
+        //     }
+        // }
         {
-            "file": "${CCQEMAT}/allcategories_combined_potscaled_combined_FullSample_Extraction_dataandreco_June2026Fit_multipion_fullsyst100Flux_minervameCombined_MnvTunev2.0.1_AntiNu_v15_warping_grid_npi_1_tuned_analyze9.root",
-            "model": "MnvTunev2.0.1",
-            "istuned": true
-        },
-        {
-            "file": "${CCQEMAT}/allcategories_combined_potscaled_combined_FullSample_Extraction_dataandreco_June2026Fit_multipion_fullsyst100Flux_minervameCombined_MnvTunev2.0.1_AntiNu_v15_warping_grid_npi_1_untuned_analyze9.root",
-            "model": "MnvTunev2.0.1",
-            "istuned": false
+            "file": "${OUTPUTLOC}/thesis/blobstudies/trying/QElike2track/allblobs/plots1d/potscaled_combined_FullSample_Thesis_QElike2track_1dplots_allblobs_noselection_December2026_minervameCombined_MnvTunev2.0.1_AntiNu_v15_thesis_grid_blobs1D_all_1.root",
+            "info": {
+                "model": "MnvTunev2.0.1",
+                "istuned": "both",
+                "study": "blobs",
+                "blobinfo": {
+                    "blobtype": "2d",
+                    "blobsel": "noselection"
+                }
+            }
         }
     ],
+    "outfilepath": "${THESISPLOTDIR}/blobstudies",
+    "outfilename": "blobplots{dim}_{model}_{sample}_{blobtype}_{blobsel}_{var}_proj{proj}",
+    "outfiletypes": ["pdf", "longpdf","C"],
     "modelcompfilelist": [],
     //     {"file": "path", "model": "G18_10a"}
     // ],
@@ -47,14 +74,15 @@
     "datacomptodo": [],
     "varstodo": ["EAvail_ptmu"],
     "catgroupstodo": [
-        "normal",
-        "multipi"
+        "sigbkg"
+        // "normal",
+        // "multipi"
     ],
-    "typecatgroupstodo": [
-        "sigbkg"//,
+    "typecatgroupstodo": [],
+        // "sigbkg"//,
         // "multipi",
         // "normal"
-    ],
+    // ],
     "typestacks": [
         "stack"//,
         // "unstack"

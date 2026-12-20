@@ -70,18 +70,86 @@
         "PrimaryProtonScore1": {
             "shortname": "PrimaryProtonScore1",
             "shorttitle": "Proton Score 1",
-            "longtitle": "Proton Score 1",
+            "longtitle": "Primary Proton Score 1",
             "units": "",
             "logx": false,
-            "logy": false
+            "logy": false,
+            "do": [
+                "hist",
+                "cumuleff",
+                "cumulpurity",
+                "binfrac"
+            ]
         },
         "PrimaryProtonScore": {
             "shortname": "PrimaryProtonScore",
             "shorttitle": "Proton Score",
-            "longtitle": "Proton Score",
+            "longtitle": "Primary Proton Score",
             "units": "",
             "logx": false,
-            "logy": false
+            "logy": false,
+            "do": [
+                "hist",
+                "cumuleff",
+                "cumulpurity",
+                "binfrac"
+            ]
+        },
+        "NeutCandsEdep": {
+            "shortname": "NeutCandsEdep",
+            "shorttitle": "E_{dep}",
+            "longtitle": "Blob E_{dep}",
+            "units": "MeV",
+            "logx": false,
+            "logy": false,
+            "do": [
+                "hist",
+                "cumuleff",
+                "cumulpurity",
+                "binfrac"
+            ]
+        },
+        "NeutCandsMuonCosTheta": {
+            "shortname": "NeutCandsMuonCosTheta",
+            "shorttitle": "cos #Delta #theta_{#mu}",
+            "longtitle": "cos #Delta #theta_{#mu}",
+            "units": "",
+            "logx": false,
+            "logy": false,
+            "do": [
+                "hist",
+                "cumuleff",
+                "cumulpurity",
+                "binfrac"
+            ]
+        },
+        "NeutCandsTrackEndDist": {
+            "shortname": "NeutCandsTrackEndDist",
+            "shorttitle": "d_{track}",
+            "longtitle": "Distance from end of proton track",
+            "units": "mm",
+            "logx": false,
+            "logy": false,
+            "do": [
+                "hist",
+                "cumuleff",
+                "cumulpurity",
+                "binfrac"
+            ]
+        },
+        "NeutCandsvtxSphereDist": {
+            "shortname": "NeutCandsvtxSphereDist",
+            "shorttitle": "d_{vtx}",
+            "longtitle": "Distance from primary vertex",
+            "units": "mm",
+            "logx": false,
+            "logy": false,
+            "do": [
+                "hist",
+                "cumuleff",
+                "cumulpurity",
+                "binfrac"
+            ]
         }
     }
 }

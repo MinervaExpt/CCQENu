@@ -14,7 +14,11 @@
             "data": "reconstructed",
             "mc": "reconstructed",
             "is1D": true,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist",
+                "ratio"
+            ]
         },
         "bkgsub": {
             "title": "Background Subtracted",
@@ -24,7 +28,11 @@
             "data": "bkgsub",
             "mc": "reconstructed",
             "is1D": true,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist",
+                "ratio"
+            ]
         },
         "unfoldediter": {
             "title": "Unfolded Iteration",
@@ -34,7 +42,11 @@
             "data": "unfoldediter",
             "mc": "selected_truth",
             "is1D": true,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist",
+                "ratio"
+            ]
         },
         "unfolded": {
             "title": "Unfolded",
@@ -44,7 +56,11 @@
             "data": "unfolded",
             "mc": "selected_truth",
             "is1D": true,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist",
+                "ratio"
+            ]
         },
         "effcorr": {
             "title": "Efficiency Corrected",
@@ -54,7 +70,11 @@
             "data": "effcorr",
             "mc": "all_truth",
             "is1D": true,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist",
+                "ratio"
+            ]
         },
         "sigma": {
             "title": "Cross section",
@@ -64,7 +84,11 @@
             "data": "sigma",
             "mc": "sigmaMC",
             "is1D": true,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist",
+                "ratio"
+            ]
         },
         "efficiency": {
             "title": "Efficiency",
@@ -74,7 +98,10 @@
             "data": "",
             "mc": "efficiency",
             "is1D": true,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist"
+            ]
         },
         "bkgfraction": {
             "title": "Simulated Background Fraction",
@@ -84,7 +111,10 @@
             "data": "",
             "mc": "bkgfraction",
             "is1D": true,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist"
+            ]
         },
         "signalfraction": {
             "title": "Simulated Signal Fraction",
@@ -94,7 +124,10 @@
             "data": "",
             "mc": "signalfraction",
             "is1D": true,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist"
+            ]
         },
         "migration": {
             "title": "Simulated Signal Fraction",
@@ -104,7 +137,10 @@
             "data": "",
             "mc": "migration",
             "is1D": false,
-            "is2D": true
+            "is2D": true,
+            "do": [
+                "hist"
+            ]
         }
     },
     "mcstages": {

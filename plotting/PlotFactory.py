@@ -233,6 +233,9 @@ class PlotFactory:
         self.SetVarsToDo()
         self.SetSamplesToDo()
 
+        # Sets up the studies you want to do, really used just for blobs for now
+        self.SetStudyInfoToDo()
+
     def __contains__(self, attribute_name):
         # Helper to check if something is stored in this
         return hasattr(self, attribute_name)
@@ -255,6 +258,15 @@ class PlotFactory:
             sys.exit(1)
 
         self.driver_config = driver_config
+
+        if "outfilepath" in driver_config:
+            self.outfile_path = driver_config["outfilepath"]
+        else:
+            self.outfile_path = os.getcwd()
+        print("PlotFactory: will put plots in this location: ", self.outfile_path)
+        if not os.path.exists(self.outfile_path):
+            print("WARNING: requested outfile path doesn't exist. Making it now...")
+            os.makedirs(self.outfile_path)
 
         # TODO maybe check these too, e.g. in case you're doing warping studies
         if "catgroupstodo" in driver_config:
@@ -297,7 +309,7 @@ class PlotFactory:
         if "mccatconfigFile" in driver_config:
             mccat_config_path = driver_config["mccatconfigFile"]
             self.SetMCCatConfig(os.path.expandvars(mccat_config_path))
-        if "particlecatFile" in driver_config:
+        if "particlecatconfigFile" in driver_config:
             particlecat_config_path = driver_config["particlecatconfigFile"]
             self.SetParticleCatConfig(os.path.expandvars(particlecat_config_path))
         if "stageconfigFile" in driver_config:
@@ -392,6 +404,18 @@ class PlotFactory:
 
     # TODO
     def SetParticleCatConfig(self, file_path):
+        with open(file_path, "r", encoding="utf-8") as file:
+            file_data = file.read()
+            config = json.loads(re.sub("//.*", "", file_data, flags=re.MULTILINE))
+        self.particlegroup = config["particlegroup"]
+        self.binpidnames = config["binpidnames"]
+        self.particlenames = config["particlenames"]
+        if "particlecolors" in config:
+            self.particlecolors = {
+                key: self.TranslateColorStrToInt(value)
+                for (key, value) in config["particlecolors"].items()
+            }
+        self.particlecombos = config["particlecombos"]
         return
 
     def SetStageConfig(self, file_path):
@@ -534,6 +558,29 @@ class PlotFactory:
         self.samplestodo = samplestodo
         print("samplestodo: ", samplestodo)
 
+    def SetStudyInfoToDo(self):
+        """
+        This mostly handles the things you need for blob studies, maybe warps
+        """
+        available_studies = []
+        for histdict in self.hist_list:
+            if histdict["studyinfo"] not in available_studies:
+                available_studies.append(histdict["studyinfo"])
+
+        # tmp_samplestodo = []
+        # if "samplestodo" in self.driver_config:
+        #     tmp_samplestodo = self.driver_config["samplestodo"]
+
+        # if len(tmp_samplestodo) == 0:
+        #     self.samplestodo = available_samples
+        #     return
+
+        # samplestodo = [sample for sample in tmp_samplestodo if sample in available_samples]
+        # if len(samplestodo) == 0:
+        #     samplestodo = available_samples
+        self.studiestodo = available_studies
+        print("studystodo: ", available_studies)
+
     def SetVarsToDo(self):
         """
         Find the vars you want to do and the vars you can do based on members. Assign a list of the intersection of those.
@@ -599,26 +646,60 @@ class PlotFactory:
         # Now build the list, will take multiple inputs
         hist_dict_list = []
         for file_dict in tmp_file_dict_list:
-            model = "MnvTunev2.0.1"
-            if "model" in file_dict:
-                model = file_dict["model"]
-            if "modelstodo" not in self:
-                self.modelstodo = []
-            opts = ["dotuned", "dountuned"]
-            dotuned = False
-            dountuned = False
-            if "istuned" in file_dict:
-                istuned = file_dict["istuned"]
-                if istuned:
-                    opts = ["dotuned"]
-                    dotuned = True
+            # # Old way of doing it
+            # model = "MnvTunev2.0.1"
+            # if "model" in file_dict:
+            #     model = file_dict["model"]
+            # if "modelstodo" not in self:
+            #     self.modelstodo = []
+            # opts = ["dotuned", "dountuned"]
+            # dotuned = False
+            # dountuned = False
+            # if "istuned" in file_dict:
+            #     istuned = file_dict["istuned"]
+            #     if istuned:
+            #         opts = ["dotuned"]
+            #         dotuned = True
+            #     else:
+            #         opts = ["dountuned"]
+            #         dountuned = True
+            # else:
+            #     dotuned = True
+            #     dountuned = True
+            # New way of doing it
+            if "info" in file_dict:
+                infodict = file_dict["info"]
+                model = infodict["model"]
+                if "istuned" in infodict:
+                    istuned = infodict["istuned"]
+                    if istuned == "both":
+                        dotuned = True
+                        dountuned = True
+                        opts = ["dountuned", "dotuned"]
+                    elif istuned == "untuned":
+                        dotuned = False
+                        dountuned = True
+                        opts = ["dountuned"]
+                    elif istuned == "tuned":
+                        dotuned = True
+                        dountuned = False
+                        opts = ["dotuned"]
+                    else:
+                        dotuned = True
+                        dountuned = True
+                        opts = ["dountuned", "dotuned"]
                 else:
-                    opts = ["dountuned"]
+                    dotuned = True
                     dountuned = True
-            else:
-                dotuned = True
-                dountuned = True
+                    opts = ["dountuned", "dotuned"]
 
+                study = infodict["study"]
+                studyinfo = {}
+                if study == "blobs":
+                    blobtype = infodict["blobinfo"]["blobtype"]
+                    blobsel = infodict["blobinfo"]["blobsel"]
+                    studyinfo["blobtype"] = blobtype
+                    studyinfo["blobsel"] = blobsel
             POTScale = -1.0
             if "analyze9" in file_dict["file"] or "potscaled" in file_dict["file"]:
                 POTScale = -1.0
@@ -631,11 +712,37 @@ class PlotFactory:
                 opts=opts,
                 dotuned=dotuned,
                 dountuned=dountuned,
+                studyinfo=studyinfo,
             )
             hist_dict_list += tmp_dict_list
             print("Number of hists so far:", len(hist_dict_list))
         # Return it
         return hist_dict_list
+
+    def GetHyperDBinning(self, varsFile, varHD_name):
+        bins = []
+        bigvarconfig_dict = json.loads(re.sub("//.*", "", varsFile, flags=re.MULTILINE))
+        if varHD_name in bigvarconfig_dict["HyperD"].keys():
+            varHDconfig = bigvarconfig_dict["HyperD"][varHD_name]
+            axisvars = varHDconfig["vars"]
+        else:
+            axisvars = varHD_name.split("_")
+        vars1Dconfig = bigvarconfig_dict["1D"]
+        for var in axisvars:
+            varconfig = vars1Dconfig[var]
+            if "bins" in varconfig.keys():
+                bins1D = [float(bin) for bin in varconfig["bins"]]
+                bins.append(bins1D)
+                continue
+            elif "nbins" in varconfig.keys():
+                min = varconfig["min"]
+                max = varconfig["max"]
+                width = (max - min) / varconfig["nbins"]
+                bins1D = [min + bin * width for bin in range(0, varconfig["nbins"] + 1)]
+                # print(bins1D)
+                bins.append(bins1D)
+        # print(bins)
+        return bins
 
     def MakeHistDictListFromFile(
         self,
@@ -645,6 +752,7 @@ class PlotFactory:
         opts=["dotuned", "dountuned"],
         dotuned=True,
         dountuned=True,
+        studyinfo={},
     ):
         """
         Set up the list of hists with a dict of info about them
@@ -671,15 +779,27 @@ class PlotFactory:
                     cat = parse[2]
                     variable = parse[3]
                     stage = parse[4]  # equivalent to recotrutype
-                    if "tuned" in stage and not dotuned:
-                        continue
-                    if "tuned" in stage and dotuned:
+                    tuned = "tuned"
+                    if "tuned" not in stage:
+                        tuned = "untuned"
+                    if "tuned" in stage:
                         tuned = "tuned"
                         stage = stage.replace("_tuned", "")
-                    if "tuned" in stage and dountuned:
+                    if tuned == "tuned" and not dotuned:
                         continue
-                    if "tuned" not in stage and dountuned:
-                        tuned = "untuned"
+                    if tuned == "untuned" and not dountuned:
+                        continue
+                    # if "tuned" in stage and not dotuned:
+                    #     continue
+                    # if "tuned" in stage and dotuned:
+                    #     tuned = "tuned"
+                    #     stage = stage.replace("_tuned", "")
+                    # # if "tuned" in stage and dountuned:
+                    # #     continue
+                    # if "tuned" not in stage and dountuned:
+                    #     tuned = "untuned"
+                    # if "tuned" not in stage and not dountuned:
+                    #     continue
                     if "types" in stage:
                         if int(stage.split("_")[-1]) == 0:
                             continue
@@ -693,7 +813,7 @@ class PlotFactory:
                             stage = "migration"
                         else:
                             continue
-                elif "_" in name:
+                elif "_" in name and "___" not in name:
                     # No way to check for analyze hists if they're tuned other than knowing before hand
                     if "dotuned" in opts:
                         tuned = "tuned"
@@ -749,7 +869,6 @@ class PlotFactory:
                     is_analyze = True
                 else:
                     continue
-
                 h = tmp_file.Get(name).Clone()
                 h.SetDirectory(ROOT.nullptr)
                 if type(h) not in [
@@ -768,6 +887,24 @@ class PlotFactory:
                 )
                 if model not in self.modelstodo:
                     self.modelstodo.append(model)
+                # This is needed to deal with mcpid hists
+                ismcpid = False
+                if "MCPID" in variable.split("_")[-1] and hist == "hHD":
+                    # print("~~~~~~~~~~~~~~~~~~~", variable)
+                    if "varsFile" in keys:
+                        varsFile = tmp_file.Get("varsFile").GetTitle()
+                    else:
+                        varsFile = tmp_file.Get("varsFile_5A").GetTitle()
+                    bins = self.GetHyperDBinning(varsFile, variable)
+                    variable = variable.replace("_%s" % (variable.split("_")[-1]), "")
+                    if "mcpid_hdbinning" in self:
+                        self.mcpid_hdbinning[variable] = bins
+                    else:
+                        self.mcpid_hdbinning = {variable: bins}
+                    ismcpid = True
+                elif "MCPID" in variable.split("_")[-1] and hist == "h2D":
+                    variable = variable.split("_")[0]
+                    ismcpid = True
                 tmp_dict = {
                     "hist": h,
                     "sample": sample,
@@ -777,6 +914,8 @@ class PlotFactory:
                     "tuned": tuned,
                     "stage": stage,
                     "model": model,
+                    "ismcpid": ismcpid,
+                    "studyinfo": studyinfo,
                 }
                 hist_dict_list.append(tmp_dict)
         return hist_dict_list
@@ -788,6 +927,7 @@ class PlotFactory:
         whichvar,
         whichstage="reconstructed",
         dotuned="tuned",
+        whichstudyinfo={},
     ):
         out_dict = {}
         for hist_dict in self.hist_list:
@@ -803,6 +943,16 @@ class PlotFactory:
                 print("badmodel", hist_dict["model"])
                 continue
             if dotuned != hist_dict["tuned"]:
+                continue
+            badstudyinfo = False
+            for info in whichstudyinfo:
+                if info not in hist_dict["studyinfo"]:
+                    badstudyinfo = True
+                    break
+                if whichstudyinfo[info] != hist_dict["studyinfo"][info]:
+                    badstudyinfo = True
+                    break
+            if badstudyinfo:
                 continue
             hist = hist_dict["hist"].Clone()
             hist.Print()
@@ -834,6 +984,7 @@ class PlotFactory:
         dotuned="tuned",
         catgroup=[],
         dotypes=False,
+        whichstudyinfo={},
     ):
         """
         Build the input dict for mc hists. These are handled differently than data
@@ -853,6 +1004,9 @@ class PlotFactory:
                 catgroup = self.sigbkgcatgroup
             else:
                 catgroup = self.normalcatgroup
+        # This is to deal with mcpid hists
+        if "blobsel" in whichstudyinfo:
+            ismcpid = True
         # We have to build a dict of all hists in self.hist_list keyed to cats of dicts keyed to inttypes that points to the index in hist_list
         tmp_cattype_dict = {}
         for i in range(len(self.hist_list)):
@@ -867,17 +1021,32 @@ class PlotFactory:
                 continue
             if self.hist_list[i]["stage"] != whichstage:
                 continue
-            if dotuned != self.hist_list[i]["tuned"]:
+            if ismcpid and not self.hist_list[i]["ismcpid"]:
+                continue
+            badstudyinfo = False
+            for info in whichstudyinfo:
+                if info not in self.hist_list[i]["studyinfo"]:
+                    badstudyinfo = True
+                    break
+                if whichstudyinfo[info] != self.hist_list[i]["studyinfo"][info]:
+                    badstudyinfo = True
+                    break
+            if badstudyinfo:
                 continue
             # This makes sure you only get the total for the cat if doing cats. If doing types you want all of them including the sum for the cat
             if not dotypes and self.hist_list[i]["inttype"] != 0:
                 continue
+            if dotuned != self.hist_list[i]["tuned"]:
+                continue
+            # self.hist_list[i]["hist"].Print()
             cat = self.hist_list[i]["cat"]
             if cat not in tmp_cattype_dict:
                 tmp_cattype_dict[cat] = {}
             inttype = self.hist_list[i]["inttype"]
             if inttype not in tmp_cattype_dict[cat]:
                 tmp_cattype_dict[cat][inttype] = i
+            # if self.hist_list[i]["ismcpid"]:
+            #     ismcpid = True
             else:
                 if (
                     self.hist_list[i]["hist"].Integral()
@@ -894,6 +1063,63 @@ class PlotFactory:
         if len(tmp_cattype_dict) == 0:
             return {}
         # This is used to tell what cat each subcat belongs to (e.g {"chargedpion": "qelikenot","neutralpion":"qelikenot"})
+        tmp_dict, key = self.BuildCatGroupDict(whichmodel, catgroup, dotypes, tmp_cattype_dict)
+        # Now make the mctot's
+        if "mctot" not in tmp_dict:
+            first = True
+            first_key = list(tmp_dict.keys())[0]
+            first_hist_cat = first_key
+            if dotypes:
+                first_hist_cat = catgroup[int(first_key * 0.1)]
+            # print("Adding %s to mctot" % (tmp_dict[first_key].GetName()))
+            mctot_name = tmp_dict[first_key].GetName().replace(first_hist_cat, "mctot")
+            mctot = tmp_dict[first_key].Clone(mctot_name)
+            for key in tmp_dict:
+                if dotypes:
+                    if key % 10 != 0:
+                        continue
+                if key == first_key:
+                    continue
+                # print("Adding %s to mctot" % (tmp_dict[key].GetName()))
+                mctot.Add(tmp_dict[key])
+        mctot = self.MakeHistPretty(
+            i_hist=mctot,
+            cat="mctot",
+            sample=whichsample,
+            inttype=0,
+            model=whichmodel,
+        )
+        mctot.SetTitle(self.modelinfo_config[whichmodel]["shortname"])
+        tmp_dict["mctot"] = mctot.Clone()
+        del mctot
+        key_order = ["mctot"]
+        if dotypes:
+            for i in range(len(catgroup)):
+                for inttype in self.typesorder:
+                    key = inttype + 10 * i
+                    if key not in tmp_dict:
+                        continue
+                    key_order.append(key)
+        else:
+            # key_order += catgroup[:]
+            key_order += [cat for cat in catgroup if cat in tmp_dict]
+
+        # This is what goes out. We need to order the hists
+        ordered_out_dict = {}
+        for key in key_order:
+            ordered_out_dict[key] = tmp_dict[key].Clone()
+        if ismcpid:
+            if len(ordered_out_dict) == 0:
+                return {}
+            ordered_out_dict = self.GetParticleHistDict(
+                i_hist_dict=ordered_out_dict,
+                whichvar=whichvar,
+                model=whichmodel,
+            )
+        del tmp_dict
+        return ordered_out_dict
+
+    def BuildCatGroupDict(self, whichmodel, catgroup, dotypes, tmp_cattype_dict):
         my_subcattocat_dict = {}
         # check if the cats you need are in the input dict, if not check if their subcats are defined
         for cat in catgroup:
@@ -923,8 +1149,6 @@ class PlotFactory:
                     "PlotFactory.MakeInputMCHistDict: \tWARNING could not find hists for requested cat %s and it is not configured in catcombos. Skipping it..."
                     % (cat)
                 )
-        # print(my_subcattocat_dict)
-
         # Start building the dict to use for the returned dict
         tmp_dict = {}
         for subcat in my_subcattocat_dict:
@@ -967,52 +1191,81 @@ class PlotFactory:
                     tmp_dict[key].Add(tmp_hist)
                 else:
                     tmp_dict[key] = tmp_hist.Clone()
-        # Now make the mctot's
-        if "mctot" not in tmp_dict:
-            first = True
-            first_key = list(tmp_dict.keys())[0]
-            first_hist_cat = key
-            if dotypes:
-                first_hist_cat = catgroup[int(first_key * 0.1)]
-            # print("Adding %s to mctot" % (tmp_dict[first_key].GetName()))
-            mctot_name = tmp_dict[first_key].GetName().replace(first_hist_cat, "mctot")
-            mctot = tmp_dict[first_key].Clone(mctot_name)
-            for key in tmp_dict:
-                if dotypes:
-                    if key % 10 != 0:
-                        continue
-                if key == first_key:
-                    continue
-                # print("Adding %s to mctot" % (tmp_dict[key].GetName()))
-                mctot.Add(tmp_dict[key])
-        mctot = self.MakeHistPretty(
-            i_hist=mctot,
-            cat="mctot",
-            sample=whichsample,
-            inttype=0,
-            model=whichmodel,
-        )
-        mctot.SetTitle(self.modelinfo_config[whichmodel]["shortname"])
-        tmp_dict["mctot"] = mctot.Clone()
-        del mctot
-        key_order = ["mctot"]
-        if dotypes:
-            for i in range(len(catgroup)):
-                for inttype in self.typesorder:
-                    key = inttype + 10 * i
-                    if key not in tmp_dict:
-                        continue
-                    key_order.append(key)
-        else:
-            # key_order += catgroup[:]
-            key_order += [cat for cat in catgroup if cat in tmp_dict]
+        return tmp_dict, key
 
-        # This is what goes out. We need to order the hists
-        ordered_out_dict = {}
-        for key in key_order:
-            ordered_out_dict[key] = tmp_dict[key].Clone()
-        del tmp_dict
-        return ordered_out_dict
+    def GetParticleHistDict(self, i_hist_dict, whichvar="", model=""):
+        """
+        Project hists for the neutcands or proton score
+
+        Args:
+            i_hist_dict (dict): should be the same form as the entries to MakeHistDictListFromFile
+            whichvar (str): needed for plotting stuff and the binning for the hyperdim
+            modle (str): needed for make hist pretty of the mctot
+        """
+        varsplit = whichvar.split("_")
+        full_part_hist_dict = {}
+        for key in i_hist_dict:
+            if key == "mctot":
+                print("skipping mctot...........")
+                continue
+            tmp_hist = i_hist_dict[key].Clone()
+            # Put all the hists into this dict
+            tmp_dict = {}
+            # If it's 1d, do projections
+            if len(varsplit) == 1:
+                print("found one var")
+                for i in range(1, 11):
+                    partkey = self.binpidnames[str(i)]
+                    tmp_proj_name = "%s___%s" % (tmp_hist.GetName().replace("h2D", "h"), partkey)
+                    tmp_pid_hist = tmp_hist.ProjectionX(tmp_proj_name, i, i)
+                    tmp_dict[partkey] = tmp_pid_hist.Clone()
+            # if it's 2d, get the hyperdim projections
+            elif len(varsplit) == 2:
+                print("found a hyperdim var", varsplit)
+                myhyperdim = HyperDimLinearizer(self.mcpid_hdbinning[whichvar], 1)
+                IncludeSysBool = False
+                tmp_h2d_list = myhyperdim.Get2DMnvHistos(tmp_hist, IncludeSysBool)
+                for i in range(1, 11):
+                    partkey = self.binpidnames[str(i)]
+                    tmp_proj_name = "%s___%s" % (tmp_hist.GetName().replace("hHD", "h2D"), partkey)
+                    tmp_h2d_list[i].SetName(tmp_proj_name)
+                    tmp_dict[partkey] = tmp_h2d_list[i].Clone()
+            else:
+                print("WARNING bad var not right length")
+                print(varsplit)
+
+            # This combines different particles that you wanna do (like both charged pions together)
+            for combo_part in self.particlecombos:
+                firstkey = self.particlecombos[combo_part][0]
+                newname = tmp_dict[firstkey].GetName().replace(firstkey, combo_part)
+                tmp_part_hist = tmp_dict[firstkey].Clone(newname)
+                for part in self.particlecombos[combo_part]:
+                    if part == firstkey:
+                        continue
+                    tmp_part_hist.Add(tmp_dict[part])
+                tmp_part_hist = self.MakeHistPretty(
+                    i_hist=tmp_part_hist, cat=key, particle=combo_part  # TODO
+                )
+                new_key = "%s_%s" % (combo_part, key)
+                print(new_key)
+                full_part_hist_dict[new_key] = tmp_part_hist
+
+        print(i_hist_dict)
+        print(full_part_hist_dict)
+        i_hist_dict["mctot"].Print()
+        firstkey = list(full_part_hist_dict.keys())[0]
+        mctotname = full_part_hist_dict[firstkey].GetName()
+        mctotname.replace(mctotname.split("___")[2], "mctot")
+        mctotname.replace("___" + mctotname.split("___")[-1], "")
+        tmp_mctot = full_part_hist_dict[firstkey].Clone(mctotname)
+        for key in full_part_hist_dict:
+            if key == firstkey:
+                continue
+            tmp_mctot.Add(full_part_hist_dict[key])
+        tmp_mctot = self.MakeHistPretty(i_hist=tmp_mctot, cat="mctot", inttype=0, model=model)
+        full_part_hist_dict["mctot"] = tmp_mctot
+
+        return full_part_hist_dict
 
     def MakeInputHistDict(
         self,
@@ -1024,6 +1277,7 @@ class PlotFactory:
         domctuned="untuned",
         catgroup=[],
         dotypes=False,
+        whichstudyinfo={},
     ):
         if len(catgroup) == 0:
             if dotypes:
@@ -1049,6 +1303,7 @@ class PlotFactory:
                 whichstage,
                 data_stage,
                 dodatatuned,
+                whichstudyinfo,
             )
             data_dict = self.MakeInputDataHistDict(
                 whichmodel=whichmodel,
@@ -1056,6 +1311,7 @@ class PlotFactory:
                 whichvar=whichvar,
                 whichstage=data_stage,
                 dotuned=dodatatuned,
+                whichstudyinfo=whichstudyinfo,
             )
             if len(data_dict) != 0:
                 out_input_dict["data"] = data_dict
@@ -1073,6 +1329,7 @@ class PlotFactory:
                 domctuned,
                 tmp_catgroup,
                 dotypes,
+                whichstudyinfo,
             )
             mc_dict = self.MakeInputMCHistDict(
                 whichmodel=whichmodel,
@@ -1082,6 +1339,7 @@ class PlotFactory:
                 dotuned=domctuned,
                 catgroup=tmp_catgroup,
                 dotypes=dotypes,
+                whichstudyinfo=whichstudyinfo,
             )
             if len(mc_dict) != 0:
                 out_input_dict["mc"] = mc_dict
@@ -1096,6 +1354,7 @@ class PlotFactory:
         whichsample,
         whichvar,
         whichstage,
+        whichstudyinfo,
         dodatatuned="tuned",
         domctuned="untuned",
         catgroupname="",
@@ -1126,6 +1385,7 @@ class PlotFactory:
             domctuned=domctuned,
             catgroup=catgroup,
             dotypes=dotypes,
+            whichstudyinfo=whichstudyinfo,
         )
         if whichstage in self.datastages_dict and "data" not in input_dict:
             return False
@@ -1171,6 +1431,14 @@ class PlotFactory:
             catgroup=catgroupname,
         )
         varinfo_dict["baseoutname"] = tmp_baseoutname
+        # TODO this might not do anything in the plothist
+        base_dos = ["hist", "ratio"]
+        if "do" in self.stages_dict[whichstage]:
+            base_dos = self.stages_dict[whichstage]["do"]
+        if "do" in self.master_varinfo_dict[whichvar]:
+            base_dos = self.master_varinfo_dict[whichvar]["do"]
+        varinfo_dict["do"] = base_dos
+
         if dim == "2d":
             tmp_plothist = PlotHist2D(
                 i_hist_dict=input_dict,
@@ -1190,47 +1458,51 @@ class PlotFactory:
                 i_varinfo_dict=varinfo_dict,
                 opts=[],
             )
+            tmp_plothist.DrawHistsAndRatioOnCanvas()
         return tmp_plothist
 
     def MakeAllPlotHists(self):
         plothist_list = []
         for model in self.modelstodo:
-            for sample in self.samplestodo:
-                for var in self.varstodo:
-                    for stage in self.stagestodo:
-                        for tunecombo in self.stagetuning_dict[stage]:
-                            dodatatuned = "untuned"
-                            if "data" in tunecombo:
-                                dodatatuned = tunecombo["data"]
-                            domctuned = "untuned"
-                            if "mc" in tunecombo:
-                                domctuned = tunecombo["mc"]
-                            for catgroupname in self.catgroupstodo:
-                                plothist = self.MakePlotHist(
-                                    whichmodel=model,
-                                    whichsample=sample,
-                                    whichvar=var,
-                                    whichstage=stage,
-                                    dodatatuned=dodatatuned,
-                                    domctuned=domctuned,
-                                    catgroupname=catgroupname,
-                                    dotypes=False,
-                                )
-                                if plothist:
-                                    plothist_list.append(plothist)
-                            for catgroupname in self.typecatgroupstodo:
-                                plothist = self.MakePlotHist(
-                                    whichmodel=model,
-                                    whichsample=sample,
-                                    whichvar=var,
-                                    whichstage=stage,
-                                    dodatatuned=dodatatuned,
-                                    domctuned=domctuned,
-                                    catgroupname=catgroupname,
-                                    dotypes=True,
-                                )
-                                if plothist:
-                                    plothist_list.append(plothist)
+            for study in self.studiestodo:
+                for sample in self.samplestodo:
+                    for var in self.varstodo:
+                        for stage in self.stagestodo:
+                            for tunecombo in self.stagetuning_dict[stage]:
+                                dodatatuned = "untuned"
+                                if "data" in tunecombo:
+                                    dodatatuned = tunecombo["data"]
+                                domctuned = "untuned"
+                                if "mc" in tunecombo:
+                                    domctuned = tunecombo["mc"]
+                                for catgroupname in self.catgroupstodo:
+                                    plothist = self.MakePlotHist(
+                                        whichmodel=model,
+                                        whichsample=sample,
+                                        whichvar=var,
+                                        whichstage=stage,
+                                        dodatatuned=dodatatuned,
+                                        domctuned=domctuned,
+                                        catgroupname=catgroupname,
+                                        dotypes=False,
+                                        whichstudyinfo=study,
+                                    )
+                                    if plothist:
+                                        plothist_list.append(plothist)
+                                for catgroupname in self.typecatgroupstodo:
+                                    plothist = self.MakePlotHist(
+                                        whichmodel=model,
+                                        whichsample=sample,
+                                        whichvar=var,
+                                        whichstage=stage,
+                                        dodatatuned=dodatatuned,
+                                        domctuned=domctuned,
+                                        catgroupname=catgroupname,
+                                        dotypes=True,
+                                        whichstudyinfo=study,
+                                    )
+                                    if plothist:
+                                        plothist_list.append(plothist)
         self.plothist_list = plothist_list
 
     # TODO
@@ -1250,6 +1522,7 @@ class PlotFactory:
         datacomp=False,
         sample="",
         model="",
+        particle="",
     ):
         """
         Make a hists pretty based on what they are. It will directly
@@ -1324,6 +1597,14 @@ class PlotFactory:
             if cat in self.catnames:
                 tmp_title = self.catnames[cat]
             hist.SetTitle(tmp_title)
+        if particle != "":
+            tmp_title = particle
+            if particle in self.particlenames:
+                tmp_title = self.particlenames[particle]
+            if cat == "qelikenot":
+                tmp_title = "Bkg-%s" % self.particlenames[particle]
+            hist.SetTitle(tmp_title)
+            color = self.particlecolors[particle]
 
         hist.SetFillColor(color)
         hist.SetLineColor(ROOT.TColor.GetColorDark(color))
@@ -1645,13 +1926,18 @@ class PlotHist:
         if "dummy_hist" in self:
             return
         self.axis_ndivs = 504
-        self.axis_labelsize = 0.03
+        self.axislabel_size = 0.05
 
         dummy_hist = i_hist.Clone("dummy_hist")
+
         dummy_hist.GetXaxis().SetNdivisions(self.axis_ndivs)
-        dummy_hist.GetXaxis().SetLabelSize(self.axis_labelsize)
+        dummy_hist.GetXaxis().SetLabelSize(self.axislabel_size)
+        dummy_hist.GetXaxis().CenterTitle()
+
         dummy_hist.GetYaxis().SetNdivisions(self.axis_ndivs)
-        dummy_hist.GetYaxis().SetLabelSize(self.axis_labelsize)
+        dummy_hist.GetYaxis().SetLabelSize(self.axislabel_size)
+        dummy_hist.GetYaxis().CenterTitle()
+
         dummy_hist.SetFillColor(0)
         dummy_hist.SetFillStyle(0)
         if "title" in self:
@@ -1664,13 +1950,18 @@ class PlotHist:
             return
         # TODO check if these are the right ones
         axis_ndivs = 504
-        axis_labelsize = 0.03
+        axislabel_size = 0.05
 
         dummy_ratio_hist = i_hist.Clone("dummy_ratio_hist")
-        dummy_ratio_hist.GetXaxis().SetNdivisions(axis_ndivs)
-        dummy_ratio_hist.GetXaxis().SetLabelSize(axis_labelsize)
-        dummy_ratio_hist.GetYaxis().SetNdivisions(axis_ndivs)
-        dummy_ratio_hist.GetYaxis().SetLabelSize(axis_labelsize)
+
+        # dummy_ratio_hist.GetXaxis().SetNdivisions(axis_ndivs)
+        # dummy_ratio_hist.GetXaxis().SetLabelSize(axislabel_size)
+        # dummy_ratio_hist.GetXaxis().CenterTitle()
+
+        # dummy_ratio_hist.GetYaxis().SetNdivisions(axis_ndivs)
+        # dummy_ratio_hist.GetYaxis().SetLabelSize(axislabel_size)
+        # dummy_ratio_hist.GetYaxis().CenterTitle()
+
         dummy_ratio_hist.SetFillColor(0)
         dummy_ratio_hist.SetFillStyle(0)
         # dummy_ratio_hist.Reset("ICESM")
@@ -2742,6 +3033,17 @@ class PlotHist:
                     mc_keys += [key for key in tmp_keys if key % 10 == base_key]
                 if no_bkg:
                     mc_keys = base_keys
+            # TODO making the legend for the particle hists, this is kinda hard coded
+            elif "proton_qelike" in tmp_keys:
+                tmp_outlist = []
+                found_parts = []
+                for key in tmp_keys:
+                    part = key.split("_")[0]
+                    if part in found_parts:
+                        continue
+                    found_parts.append(part)
+                    tmp_outlist += [partcat for partcat in tmp_keys if part in partcat]
+                mc_keys = tmp_outlist
             for key in mc_keys:
                 if do_ratio and "mc_mnv_ratio_dict" in self:
                     tmp_hist = self.mc_mnv_ratio_dict[key]
@@ -2887,6 +3189,37 @@ class PlotHist:
             latex.SetNDC()
             latex.SetTextFont(pot_font)
             latex.SetTextSize(pot_textsize)
+        if "dobinrange" in opts:
+            if "binrange_is_drawn" not in self:
+                self.binrange_is_drawn = False
+            if not self.binrange_is_drawn:
+                # if 'binrange_latex' not in self and 'range_string' in self:
+                #     self.SetStringsOnPad()
+                binrange_xpos = 1.0 - (i_pad.GetRightMargin()) - 0.01
+                binrange_ypos = 1.0 - (i_pad.GetTopMargin()) - 0.01
+                if "binrange_latex" in self:
+                    self.binrange_is_drawn = True
+                    self.binrange_latex.DrawLatex(
+                        binrange_xpos,
+                        binrange_ypos,
+                        self.binrange_latex.GetTitle(),
+                    )
+        # self.scale_is_drawn = False
+        if "doscale" in opts:
+            if "scale_is_drawn" not in self:
+                self.scale_is_drawn = False
+            if not self.scale_is_drawn:
+                scale_xpos = 1.0 - (i_pad.GetRightMargin()) - 0.01
+                scale_ypos = 1.0 - (i_pad.GetTopMargin()) - 0.052
+                if self.binrange_is_drawn:
+                    # scale_ypos = binrange_ypos - 0.5* self.multip_latex.GetTextSize() - 0.5 * self.binrange_latex.GetTextSize() - 0.01
+                    scale_ypos = binrange_ypos - 1.0 * self.binrange_latex.GetTextSize() - 0.01
+                if "multip_latex" in self:
+                    self.multip_latex.DrawLatex(
+                        scale_xpos, scale_ypos, self.multip_latex.GetTitle()
+                    )
+                    self.scale_is_drawn = True
+
         return
 
     def SetTextDimensions(self, i_pad, opts=[]):
@@ -2932,7 +3265,6 @@ class PlotHist:
         self.increment_canvas()
         return uniq_name
 
-    # @classmethod
     def SetStacks(self, opts=[]):
         if "stacks_set" not in self:
             self.stacks_set = False
@@ -3007,36 +3339,98 @@ class PlotHist:
             stack.Add(tmp_hist)
             first = False
         return stack
-        # for key in order:
-        #     tmp_hist = i_hist_dict[key].Clone()
-        #     if "nofill" in opts:  # or "doublestack" in opts:
-        #         tmp_hist.SetLineColor(tmp_hist.GetFillColor())
-        #         tmp_hist.SetFillStyle(0)
-        #         # if "isbackground" in opts:
-        #         #     tmp_hist.SetLineStyle(2)
-        #         # if "issignal" in opts:
-        #         #     tmp_hist.SetLineStyle(1)
-        #     elif "issignal" in opts:
-        #         tmp_hist.SetFillStyle(1001)
-        #     elif "isbackground" in opts:
-        #         tmp_hist.SetFillStyle(self.bkgfillstyle)
-        #     # else:
-        #     #     tmp_hist.SetFillStyle(1001)
-        #     if "doublestack" in opts:
-        #         # Background is on the bottom
-        #         if first:
-        #             tmp_hist.SetLineStyle(2)
-        #         # If signal has no entries, make the line the same
-        #         elif tmp_hist.GetEntries() >= 0:
-        #             tmp_hist.SetLineStyle(2)
-        #         # If signal has entries, keep line solid
-        #         else:
-        #             tmp_hist.SetLineStyle(1)
-        #     stack.Add(tmp_hist)
-        #     first = False
-        # # stack.BuildPrimitives()
-        # # ROOT.SetOwnership(stack, True)
-        # return stack
+
+    # TODO General plotter (to both do 1D or 2d heatmap style)
+    def DrawHistsOnCanvas(self):
+        """
+        Generic method for plotting things
+        """
+        # Actually not sure if this makes sense to have...
+        return
+
+    def SetHistTexts(self, i_axislabel_size=-1.0, i_axistitle_size=-1.0, x_ndivs=504, y_ndivs=504):
+        """
+        Set the hist texts on the dummy hist, mostly for the axes
+        """
+        axislabel_size = i_axislabel_size
+        if i_axislabel_size < 0 and "axistitle_size" in self:
+            axislabel_size = self.axislabel_size
+        if i_axislabel_size < 0:
+            axislabel_size = self.axislabel_size
+
+        axistitle_size = i_axistitle_size
+        if i_axistitle_size < 0 and "axistitle_size" in self:
+            axistitle_size = self.axistitle_size
+        elif i_axistitle_size < 0:
+            axistitle_size = 0.07
+
+        if "dummy_hist" in self:
+            self.dummy_hist.GetXaxis().SetNdivisions(x_ndivs)
+            self.dummy_hist.GetXaxis().SetLabelSize(axislabel_size)
+            if self.x_logx:
+                self.dummy_hist.GetXaxis().SetLabelSize(axislabel_size * 0.7)
+            self.dummy_hist.GetXaxis().SetTitle(self.x_title)
+            self.dummy_hist.GetXaxis().CenterTitle()
+            self.dummy_hist.GetXaxis().SetTitleSize(axistitle_size)
+
+            self.dummy_hist.GetYaxis().SetNdivisions(y_ndivs)
+            self.dummy_hist.GetYaxis().SetLabelSize(axislabel_size)
+            if self.x_logy:
+                self.dummy_hist.GetYaxis().SetLabelSize(axislabel_size * 0.7)
+            self.dummy_hist.GetYaxis().SetTitle(self.x_vert_title)
+            self.dummy_hist.GetYaxis().CenterTitle()
+            self.dummy_hist.GetYaxis().SetTitleSize(axistitle_size)
+
+            if "title" in self:
+                self.dummy_hist.SetTitle(self.title)
+
+        return
+
+    def SetRatioTexts(
+        self, i_axislabel_size=-1.0, i_axistitle_size=-1.0, x_ndivs=504, y_ndivs=504
+    ):
+        """
+        Set the hist texts on the dummy hist, mostly for the axes
+        """
+        if not self.ratios_set:
+            print(
+                "PlotHist1D.DrawDummyRatioOnPad: \tWARNING: ratios not set will try building them now"
+            )
+            self.SetRatioHists()
+
+        axislabel_size = i_axislabel_size
+        if i_axislabel_size < 0 and "axislabel_size" in self:
+            axislabel_size = self.axislabel_size
+        elif i_axislabel_size < 0:
+            axislabel_size = 0.05
+
+        axistitle_size = i_axistitle_size
+        if i_axistitle_size < 0 and "axistitle_size" in self:
+            axistitle_size = self.axistitle_size
+        elif i_axislabel_size < 0:
+            axistitle_size = 0.07
+
+        if "dummy_ratio_hist" in self:
+            self.dummy_ratio_hist.GetXaxis().SetNdivisions(x_ndivs)
+            self.dummy_ratio_hist.GetXaxis().SetLabelSize(axislabel_size)
+            self.dummy_ratio_hist.GetXaxis().SetTitle(self.x_title)
+            self.dummy_ratio_hist.GetXaxis().CenterTitle()
+            self.dummy_ratio_hist.GetXaxis().SetTitleSize(axistitle_size)
+
+            self.dummy_ratio_hist.GetYaxis().SetNdivisions(y_ndivs)
+            self.dummy_ratio_hist.GetYaxis().SetLabelSize(axislabel_size)
+            self.dummy_ratio_hist.GetYaxis().SetTitle("Ratio to %s" % (self.ref_hist.GetTitle()))
+            # self.dummy_ratio_hist.GetYaxis().SetTitle("Data/MC")
+            self.dummy_ratio_hist.GetYaxis().CenterTitle()
+            self.dummy_ratio_hist.GetYaxis().SetTitleSize(axistitle_size)
+            self.dummy_ratio_hist.GetYaxis().SetTitleFont(
+                self.dummy_hist.GetYaxis().GetTitleFont()
+            )
+
+            if "title" in self:
+                self.dummy_ratio_hist.SetTitle(self.title)
+
+        return
 
     # TODO other generic methods?
 
@@ -3410,8 +3804,8 @@ class PlotHist1D(PlotHist):
             tmp_min = self.GetHistWithErrorMin(self.mctot_mnv_ratio)
             ratio_min = min(tmp_min, ratio_min)
 
-            self.data_syst_ratio_dict = data_syst_ratio_dict
-            self.data_stat_ratio_dict = data_stat_ratio_dict
+            # self.data_syst_ratio_dict = data_syst_ratio_dict
+            # self.data_stat_ratio_dict = data_stat_ratio_dict
             if "dummy_ratio_hist" not in self:
                 self.SetDummyRatioHist(self.mctot_mnv_ratio.Clone("dummy_ratio_hist"))
         if "misc_mnv_dict" in self:
@@ -3518,6 +3912,73 @@ class PlotHist1D(PlotHist):
         tmp_ratio.SetLineWidth(2 * tmp_ratio.GetLineWidth())
         return tmp_ratio
 
+    def GetCumulHists(self, cumultype="cumuleff"):
+        """
+        Makes a cumulative hist for efficiency or purity
+        Args:
+            type (str): which cumulant do you want
+                "cumuleff" to do cumulative efficiency
+                "cumulpur" to do cumulative purity
+        """
+        # TODO
+        if "mc_mnv_dict" not in self:
+            return {}
+
+        cumul_hist_dict = {}
+        for key in self.mc_mnv_dict:
+            # The arg here flips the direction of cumulation, false goes from right to left
+            tmp_cumul_hist = self.mc_mnv_dict[key].GetCumulative(False)
+            tmp_cumul_hist.SetLineColor(self.mc_mnv_dict[key].GetFillColor())
+            tmp_cumul_hist.SetFillStyle(0)
+            cumul_hist_dict[key] = tmp_cumul_hist
+
+        firstkey = list(cumul_hist_dict.keys())[0]
+        cumul_sum = cumul_hist_dict[firstkey].Clone()
+        for key in cumul_hist_dict:
+            if firstkey:
+                continue
+            cumul_sum.Add(cumul_hist_dict[key])
+
+        if cumultype == "cumuleff":
+            for key in cumul_hist_dict:
+                scale = 1.0 / cumul_hist_dict[key].GetBinContent(1)
+                cumul_hist_dict[key].Scale(scale)
+                cumul_hist_dict[key].SetMaximum(1.3)
+                cumul_hist_dict[key].SetYTitle("Frac. of channel above")
+
+            cumul_sum.Scale(1.0 / cumul_sum.GetBinContent(1))
+        elif cumultype == "cumulpur":
+            for key in cumul_hist_dict:
+                cumul_hist_dict[key].Divide(cumul_hist_dict[key], cumul_sum, 1.0, 1.0)
+                cumul_hist_dict[key].SetMaximum(1.3)
+                cumul_hist_dict[key].SetYTitle("Frac. of channel to total above")
+            cumul_sum.Divide(cumul_sum, cumul_sum, 1.0, 1.0)
+
+        for key in cumul_hist_dict:
+            cumul_hist_dict[key].GetXaxis().SetNdivisions(505)
+            cumul_hist_dict[key].GetYaxis().SetNdivisions(507)
+
+        cumul_sum.SetLineColor(ROOT.kP10Gray)
+        cumul_sum.SetMaximum(1.3)
+
+        return cumul_hist_dict, cumul_sum
+
+    def GetBinFracStack(self, opts=[]):
+        """
+        Make a stacked hist of the ratios for the bin fraction break down. Need to have ratios set
+        Args:
+            opts (list): the list of opts
+        """
+        # TODO
+        if "ratio_set" not in self:
+            self.SetRatioHists()
+        if self.ratio_set == False:
+            self.SetRatioHists()
+        if "mc_mnv_ratio_dict" not in self:
+            return False
+        binfrac_stack = self.MakeStack(i_hist_dict=self.mc_mnv_ratio_dict, opts=[])
+        return binfrac_stack
+
     def DrawDummyHistOnPad(self, i_pad):
         """
         Hack to be able to draw something on all the pads
@@ -3526,15 +3987,15 @@ class PlotHist1D(PlotHist):
         i_pad.SetLogx(0)
         if self.x_logx:
             i_pad.SetLogx()
-            self.dummy_hist.GetXaxis().SetLabelSize(self.axis_labelsize * 0.7)
-        else:
-            self.dummy_hist.GetXaxis().SetLabelSize(self.axis_labelsize)
+        #     self.dummy_hist.GetXaxis().SetLabelSize(self.axislabel_size * 0.7)
+        # else:
+        #     self.dummy_hist.GetXaxis().SetLabelSize(self.axislabel_size)
         i_pad.SetLogy(0)
         if self.x_logy:
             i_pad.SetLogy()
-            self.dummy_hist.GetYaxis().SetLabelSize(self.axis_labelsize * 0.7)
-        else:
-            self.dummy_hist.GetYaxis().SetLabelSize(self.axis_labelsize)
+        #     self.dummy_hist.GetYaxis().SetLabelSize(self.axislabel_size * 0.7)
+        # else:
+        #     self.dummy_hist.GetYaxis().SetLabelSize(self.axislabel_size)
         i_pad.Draw()
         self.dummy_hist.Draw("axis")
         return i_pad
@@ -3610,6 +4071,10 @@ class PlotHist1D(PlotHist):
                 self.data_stat_dict[list(self.data_stat_dict.keys())[0]].Draw("9 E1 X0 same")
                 self.data_syst_dict[list(self.data_syst_dict.keys())[0]].Draw("9 E1 X0 same")
         self.dummy_hist.Draw("axis same")
+        self.DrawTextsOnPad(i_pad, opts)
+        return i_pad
+
+    def DrawTextsOnPad(self, i_pad, opts):
         self.binrange_is_drawn = False
         if "dobinrange" in opts:
             # if 'binrange_latex' not in self and 'range_string' in self:
@@ -3633,8 +4098,6 @@ class PlotHist1D(PlotHist):
             if "multip_latex" in self:
                 self.multip_latex.DrawLatex(scale_xpos, scale_ypos, self.multip_latex.GetTitle())
                 self.scale_is_drawn = True
-        # TODO: need to do this?
-        return i_pad
 
     def DrawDummyRatioOnPad(self, i_pad):
         """
@@ -3655,9 +4118,10 @@ class PlotHist1D(PlotHist):
         i_pad.SetLogy(0)
         if self.x_logx:
             i_pad.SetLogx()
-            self.dummy_ratio_hist.GetXaxis().SetLabelSize(self.axis_labelsize * 0.7)
-        else:
-            self.dummy_ratio_hist.GetXaxis().SetLabelSize(self.axis_labelsize)
+        #     self.dummy_ratio_hist.GetXaxis().SetLabelSize(self.axislabel_size * 0.7)
+        # else:
+        #     self.dummy_ratio_hist.GetXaxis().SetLabelSize(self.axislabel_size)
+        # self.dummy_ratio_hist.GetYaxis().SetLabelSize(self.axislabel_size)
         i_pad.Draw()
         self.dummy_ratio_hist.Draw("axis")
 
@@ -3770,7 +4234,7 @@ class PlotHist1D(PlotHist):
         # TODO: need to do this?
         return i_pad
 
-    def Print1DHistAndRatio(self, withstack=True, hist_opts=[], ratio_opts=[]):
+    def DrawHistsAndRatioOnCanvas(self, hist_opts=[], ratio_opts=[]):
         """
         Print 1D hists and ratios out
         """
@@ -3778,63 +4242,112 @@ class PlotHist1D(PlotHist):
         canvas_title = "title"
 
         canvas = ROOT.TCanvas(canvas_name, canvas_title, 3200, 2700)
-        ratio_frac = 0.3
-        top = ROOT.TPad("hist%02d" % self.canvas_counter, "hist", 0, ratio_frac, 1.0, 1.0)
-        # top.SetRightMargin(tmp_pad_rmarg)
-        # top.SetLeftMargin(pad_lmarg)
-        # top.SetTopMargin(tmp_topmarj)
-        top.SetBottomMargin(0)
-        top.SetFrameLineWidth(1)
-
-        bottom = ROOT.TPad("Ratio%02d" % self.canvas_counter, "Ratio", 0, 0, 1.0, ratio_frac)
-        # bottom.SetRightMargin(tmp_pad_rmarg)
-        # bottom.SetLeftMargin(pad_lmarg)
-        # bottom.SetBottomMargin(bottommarg)
-        bottom.SetTopMargin(0)
-        bottom.SetFrameLineWidth(1)
-
-        # self.canvas_counter += 1
         self.increment_canvas()
 
+        # This is all necessary to get things sized right
+        ratio_frac = 0.3
+        self.canvas_leftmarg = 0.09
+        self.canvas_rightmarg = 0.025
+        self.canvas_topmarg = 0.05
+        self.canvas_bottommarg = ratio_frac
+
+        # The top and bottom pads
+        top = ROOT.TPad("hist%02d" % self.canvas_counter, "hist", 0, ratio_frac, 1.0, 1.0)
+        top.SetRightMargin(self.canvas_rightmarg)
+        top.SetLeftMargin(self.canvas_leftmarg)
+        top.SetBottomMargin(0)
+        top.SetTopMargin(self.canvas_topmarg)
+        top.SetFrameLineWidth(1)
+        canvas.cd()
         top.Draw()
+        bottom = ROOT.TPad("Ratio%02d" % self.canvas_counter, "Ratio", 0, 0, 1.0, ratio_frac)
+        bottom.SetRightMargin(self.canvas_rightmarg)
+        bottom.SetLeftMargin(self.canvas_leftmarg)
+        bottom.SetBottomMargin(self.canvas_bottommarg)
+        bottom.SetTopMargin(0)
+        bottom.SetFrameLineWidth(1)
+        canvas.cd()
         bottom.Draw()
 
+        # Useful for scaling labels
         bottom_area = bottom.GetWNDC() * bottom.GetHNDC()
         top_area = top.GetWNDC() * top.GetHNDC()
         pads_area_scale = top_area / bottom_area
 
-        top.cd()
+        # TODO un hardcode these numbers?
+        axislabel_size = 0.05
+        axistitle_size = 0.07
+        self.SetHistTexts(
+            i_axislabel_size=axislabel_size,
+            i_axistitle_size=axistitle_size,
+            x_ndivs=504,
+            y_ndivs=504,
+        )
+        self.SetRatioTexts(
+            i_axislabel_size=axislabel_size * pads_area_scale,
+            i_axistitle_size=axistitle_size * pads_area_scale,
+            x_ndivs=504,
+            y_ndivs=504,
+        )
+        self.dummy_ratio_hist.GetYaxis().SetTitle("Data/MC")
 
+        y_axistitle_offset = 0.55
+        x_axistitle_offset = 0.8
+        self.dummy_hist.GetYaxis().SetTitleOffset(y_axistitle_offset)
+        self.dummy_hist.GetXaxis().SetTitleOffset(x_axistitle_offset)
+        self.dummy_ratio_hist.GetYaxis().SetTitleOffset(y_axistitle_offset / pads_area_scale)
+        self.dummy_ratio_hist.GetXaxis().SetTitleOffset(x_axistitle_offset)
+
+        self.SetMaximum(value=self.GetPadMax())
+        self.SetMinimum(value=self.GetPadMax() * 0.0001)
+        self.SetRatioYRange()
+        # First draw the dummies (maybe voodoo to deal with stacks in python garbage collection)
+        top.cd()
+        top.Draw()
+        top = self.DrawDummyHistOnPad(i_pad=top)
+        top.Modified()
+        bottom.cd()
+        bottom.Draw()
+        bottom = self.DrawDummyRatioOnPad(i_pad=bottom)
+        bottom.Modified()
+
+        top.cd()
+        top.Draw()
         top = self.DrawHistsOnPad(
             i_pad=top,
-            withstack=withstack,
             opts=hist_opts,
         )
         # TODO legend, other texts
         top.Modified()
-        top.Update()
+        # top.Update()
 
         bottom.cd()
+        bottom.Draw()
         bottom = self.DrawRatiosOnPad(
             i_pad=bottom,
-            opts=ratio_opts,
         )
         bottom.Modified()
-        bottom.Update()
+        # bottom.Update()
 
-        top.cd()
+        # top.cd()
 
         canvas.cd()
-        canvas.Modified()
-        canvas.Update()
-        # TODO figure out printing
-
+        canvas.Draw()
+        # canvas.Modified()
+        # canvas.Update()
+        outname = str("ratio_test%03d_%s.pdf" % (self.canvas_counter, self.x_shortname))
+        if "base_outname" in self:
+            outname = str(
+                "%s_ratio_%03d_%s.pdf" % (self.base_outname, self.canvas_counter, self.x_shortname)
+            )
         # TODO do i need to do this clean up manually?
+        canvas.Print(outname)
 
         top.Clear()
-        bottom.Clear()
         top.Modified()
         top.Update()
+
+        bottom.Clear()
         bottom.Modified()
         bottom.Update()
 
@@ -3842,6 +4355,9 @@ class PlotHist1D(PlotHist):
         canvas.Clear()
         canvas.Modified()
         canvas.Update()
+
+        del top, bottom
+        del canvas
 
     def SetRangeString(self, i_range_str):
         """

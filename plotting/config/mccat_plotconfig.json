@@ -136,8 +136,8 @@
         "TrackSideband": "Track Sideband",
         "BlobSideband": "Blob Sideband",
         "MultipBlobSideband": "Multi-pion Sideband",
-        "QElike_1track": "Signal Sample, one track",
-        "QElike_2track": "Signal Sample, two track"
+        "QElike1track": "Signal Sample, one track",
+        "QElike2track": "Signal Sample, two track"
     },
     "particlenames": {
         "neutron": "#it{n}",
